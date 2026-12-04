@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Search, Globe2, ShieldCheck, ExternalLink, GraduationCap, BriefcaseBusiness, HandCoins, BookOpenCheck, Sparkles } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import AuthProfile from "@/app/components/AuthProfile";
 
 type Opportunity = {
   id: string; title: string; category: string; country: string | null;
@@ -57,7 +58,7 @@ export default function Opportunities() {
 
   return (
     <main className="directory">
-      <a href="/" className="back"><ArrowLeft size={17}/> Back home</a>
+      <div className="directoryTop"><a href="/" className="back"><ArrowLeft size={17}/> Back home</a><AuthProfile /></div>
       <span className="eyebrow">OPPORTUNITY BRIDGE DIRECTORY</span>
       <h1>Explore opportunities</h1>
       <p>Discover verified scholarships, grants, jobs, free training and business support from official sources.</p>
