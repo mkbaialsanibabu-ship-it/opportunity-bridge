@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Search, Globe2, ShieldCheck, ExternalLink, GraduationCap, BriefcaseBusiness, HandCoins, BookOpenCheck, Sparkles, Send, Bot, LoaderCircle, BookmarkCheck, ClipboardList, Trash2 } from "lucide-react";
+import { Search, Globe2, ShieldCheck, ExternalLink, GraduationCap, BriefcaseBusiness, HandCoins, BookOpenCheck, Sparkles, Send, Bot, LoaderCircle, BookmarkCheck, ClipboardList, Trash2, Bell, Trophy, Clock3, Star, TrendingUp } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import AuthProfile from "@/app/components/AuthProfile";
 
 type Application = { id: string; opportunity_id: string; status: string; applied_at: string | null; notes: string | null; updated_at: string; opportunities: { title: string; category: string; application_url: string; deadline_at: string | null } | null; };
 
 type Opportunity = {
-  id: string; title: string; category: string; country: string | null;
+  id: string; title: string; category: string; country: string | null; published_at?: string | null; created_at?: string;
   location: string | null; description: string; eligibility: string | null;
   benefit: string | null; source_name: string; application_url: string;
   deadline_at: string | null; region_scope: string | null;
@@ -52,6 +52,12 @@ export default function Opportunities() {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [applicationMessage, setApplicationMessage] = useState("");
   const [applicationError, setApplicationError] = useState("");
+  const [successStories, setSuccessStories] = useState<{id:string;display_name:string;story:string;outcome:string;created_at:string}[]>([]);
+  const [storyName, setStoryName] = useState("");
+  const [storyOutcome, setStoryOutcome] = useState("Got a job");
+  const [storyText, setStoryText] = useState("");
+  const [storyMessage, setStoryMessage] = useState("");
+  const [storyLoading, setStoryLoading] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -60,9 +66,11 @@ export default function Opportunities() {
       if (!sessionData.session) { window.location.replace("/"); return; }
       const { data: applicationData } = await supabase.from("user_applications").select("id,opportunity_id,status,applied_at,notes,updated_at,opportunities(title,category,application_url,deadline_at)").eq("user_id", sessionData.session.user.id).order("updated_at", { ascending: false });
       if (active) setApplications((applicationData ?? []) as unknown as Application[]);
+      const { data: storyData } = await supabase.from("success_stories").select("id,display_name,story,outcome,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(6);
+      if (active) setSuccessStories((storyData ?? []) as typeof successStories);
       const { data, error } = await supabase
         .from("opportunities")
-        .select("id,title,category,country,location,description,eligibility,benefit,source_name,application_url,deadline_at,region_scope")
+        .select("id,title,category,country,location,description,eligibility,benefit,source_name,application_url,deadline_at,region_scope,published_at,created_at")
         .eq("status", "verified")
         .or("deadline_at.is.null,deadline_at.gte." + new Date().toISOString())
         .order("deadline_at", { ascending: true, nullsFirst: false });
@@ -145,6 +153,42 @@ export default function Opportunities() {
     return regionMatch && (cat === "All" || x.category === cat) && haystack.includes(q.toLowerCase());
   }), [rows, q, cat, region]);
 
+  const now = Date.now();
+  const freshOpportunities = rows.filter(x => {
+    const stamp = x.published_at || x.created_at;
+    return stamp ? now - new Date(stamp).getTime() <= 7 * 86400000 : false;
+  }).slice(0,4);
+  const closingSoon = rows.filter(x => {
+    if (!x.deadline_at) return false;
+    const days = new Date(x.deadline_at).getTime() - now;
+    return days >= 0 && days <= 14 * 86400000;
+  }).sort((a,b)=>new Date(a.deadline_at!).getTime()-new Date(b.deadline_at!).getTime()).slice(0,4);
+  const appliedCount = applications.filter(a=>a.status!=="saved").length;
+  const successfulCount = applications.filter(a=>a.status==="successful").length;
+  const recommendationCategory = applications.find(a=>a.opportunities?.category)?.opportunities?.category;
+  const recommended = rows.filter(x => !applications.some(a=>a.opportunity_id===x.id) && (!recommendationCategory || x.category===recommendationCategory)).slice(0,4);
+  const achievements = [
+    {name:"First step",detail:"Save your first opportunity",done:applications.length>=1,icon:BookmarkCheck},
+    {name:"Action taker",detail:"Track your first application",done:appliedCount>=1,icon:Send},
+    {name:"Opportunity hunter",detail:"Save 5 opportunities",done:applications.length>=5,icon:Star},
+    {name:"Rising achiever",detail:"Reach 3 successful outcomes",done:successfulCount>=3,icon:Trophy},
+  ];
+  async function submitSuccessStory(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setStoryLoading(true); setStoryMessage("");
+    try {
+      const {data} = await supabase.auth.getSession();
+      const user=data.session?.user;
+      if(!user) throw new Error("Please sign in again.");
+      const {error}=await supabase.from("success_stories").insert({user_id:user.id,display_name:storyName.trim(),outcome:storyOutcome,story:storyText.trim(),status:"pending_review"});
+      if(error) throw error;
+      setStoryName(""); setStoryText("");
+      setStoryMessage("Thanks! Your story has been sent for review. It will appear publicly only after verification.");
+    } catch(err) {
+      setStoryMessage(err instanceof Error ? err.message : "Could not submit your story. Please try again.");
+    } finally { setStoryLoading(false); }
+  }
+
   return (
     <main className="directory">
       <div className="directoryTop"><div><span className="eyebrow">OPPORTUNITY BRIDGE • YOUR ACCOUNT</span><h1 style={{fontSize:"clamp(26px,4vw,38px)",margin:"10px 0 0"}}>Your dashboard</h1></div><AuthProfile /></div>
@@ -163,6 +207,42 @@ export default function Opportunities() {
           </article>)}</div>}
       </section>
 
+
+      <section style={{margin:"22px 0",padding:18,border:"1px solid rgba(217,181,109,.3)",borderRadius:16,background:"rgba(12,18,25,.88)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:12}}><Bell color="#e8c75a"/><div><span className="eyebrow">STAY AHEAD</span><h2 style={{fontSize:21,margin:"3px 0"}}>Daily Opportunity Alerts</h2></div></div>
+        {freshOpportunities.length ? <div style={{display:"grid",gap:9}}>{freshOpportunities.map(x=><article key={x.id} style={{padding:12,borderRadius:10,background:"rgba(255,255,255,.04)"}}><span style={{fontSize:10,color:"#9de0b6",fontWeight:800}}>NEW • VERIFIED</span><b style={{display:"block",margin:"4px 0"}}>{x.title}</b><small style={{color:"#a6b0ba"}}>{x.country || x.location || "Global"} · {x.category}</small></article>)}</div> : <p style={{fontSize:13,color:"#a6b0ba",margin:0}}>No newly published verified opportunities in the last 7 days. Check back for updates.</p>}
+      </section>
+      <section style={{margin:"22px 0",padding:18,border:"1px solid rgba(217,181,109,.3)",borderRadius:16,background:"rgba(12,18,25,.88)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:12}}><Clock3 color="#e8c75a"/><div><span className="eyebrow">DON'T MISS OUT</span><h2 style={{fontSize:21,margin:"3px 0"}}>Closing Soon</h2></div></div>
+        {closingSoon.length ? <div style={{display:"grid",gap:9}}>{closingSoon.map(x=><article key={x.id} style={{padding:12,borderRadius:10,background:"rgba(255,255,255,.04)"}}><b>{x.title}</b><p style={{fontSize:12,color:"#e8c75a",margin:"5px 0 0"}}>Deadline: {new Date(x.deadline_at!).toLocaleDateString()}</p><a href={x.application_url} target="_blank" rel="noopener noreferrer" style={{fontSize:12,color:"#e8c75a",textDecoration:"underline"}}>Official application</a></article>)}</div> : <p style={{fontSize:13,color:"#a6b0ba",margin:0}}>No verified opportunities have a deadline within the next 14 days.</p>}
+      </section>
+      <section style={{margin:"22px 0",padding:18,border:"1px solid rgba(217,181,109,.3)",borderRadius:16,background:"rgba(12,18,25,.88)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:12}}><TrendingUp color="#e8c75a"/><div><span className="eyebrow">MATCHED TO YOUR ACTIVITY</span><h2 style={{fontSize:21,margin:"3px 0"}}>Recommended Opportunities</h2></div></div>
+        <p style={{fontSize:12,color:"#a6b0ba"}}>Recommendations improve as you save and track opportunities. These are suggestions, not guarantees of eligibility.</p>
+        {recommended.length ? <div style={{display:"grid",gap:9}}>{recommended.map(x=><article key={x.id} style={{padding:12,borderRadius:10,background:"rgba(255,255,255,.04)"}}><b>{x.title}</b><small style={{display:"block",color:"#a6b0ba",margin:"4px 0 8px"}}>{x.category} · {x.country || x.location || "Global"}</small><a href={x.application_url} target="_blank" rel="noopener noreferrer" style={{fontSize:12,color:"#e8c75a",textDecoration:"underline"}}>View official opportunity</a></article>)}</div> : <p style={{fontSize:13,color:"#a6b0ba"}}>No additional verified matches right now.</p>}
+      </section>
+      <section style={{margin:"22px 0",padding:18,border:"1px solid rgba(217,181,109,.3)",borderRadius:16,background:"rgba(12,18,25,.88)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:12}}><Trophy color="#e8c75a"/><div><span className="eyebrow">YOUR JOURNEY</span><h2 style={{fontSize:21,margin:"3px 0"}}>Achievements & Progress</h2></div></div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:8,marginBottom:14}}>
+          <div style={{padding:12,borderRadius:10,background:"rgba(255,255,255,.05)"}}><b style={{fontSize:23,color:"#e8c75a"}}>{applications.length}</b><small style={{display:"block",color:"#a6b0ba"}}>Saved</small></div>
+          <div style={{padding:12,borderRadius:10,background:"rgba(255,255,255,.05)"}}><b style={{fontSize:23,color:"#e8c75a"}}>{appliedCount}</b><small style={{display:"block",color:"#a6b0ba"}}>Applied / tracked</small></div>
+          <div style={{padding:12,borderRadius:10,background:"rgba(255,255,255,.05)"}}><b style={{fontSize:23,color:"#e8c75a"}}>{successfulCount}</b><small style={{display:"block",color:"#a6b0ba"}}>Successful</small></div>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))",gap:8}}>{achievements.map(a=>{const Icon=a.icon;return <div key={a.name} style={{padding:11,borderRadius:10,border:"1px solid "+(a.done?"rgba(157,224,182,.5)":"rgba(255,255,255,.1)"),background:a.done?"rgba(42,115,75,.12)":"rgba(255,255,255,.025)"}}><Icon size={18} color={a.done?"#9de0b6":"#d9b56d"}/><b style={{display:"block",fontSize:12,marginTop:5}}>{a.name}</b><small style={{color:"#a6b0ba"}}>{a.detail}</small><small style={{display:"block",marginTop:5,color:a.done?"#9de0b6":"#d9b56d"}}>{a.done?"Unlocked":"In progress"}</small></div>})}</div>
+      </section>
+      <section style={{margin:"22px 0",padding:18,border:"1px solid rgba(217,181,109,.3)",borderRadius:16,background:"rgba(12,18,25,.88)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:12}}><Star color="#e8c75a"/><div><span className="eyebrow">REAL PEOPLE • REAL JOURNEYS</span><h2 style={{fontSize:21,margin:"3px 0"}}>Success Stories</h2></div></div>
+        {successStories.length ? <div style={{display:"grid",gap:10,marginBottom:16}}>{successStories.map(s=><article key={s.id} style={{padding:13,borderRadius:10,background:"rgba(255,255,255,.04)"}}><b>{s.display_name} · {s.outcome}</b><p style={{fontSize:13,lineHeight:1.6,margin:"7px 0 0",color:"#d0d5da"}}>{s.story}</p></article>)}</div> : <p style={{fontSize:13,color:"#a6b0ba"}}>No stories have been approved yet. We will publish only genuine stories shared with permission and reviewed by our team.</p>}
+        <form onSubmit={submitSuccessStory} style={{display:"grid",gap:9,marginTop:14}}>
+          <b style={{fontSize:13}}>Share your own success (optional)</b>
+          <input required minLength={2} maxLength={60} value={storyName} onChange={e=>setStoryName(e.target.value)} placeholder="Name to display" style={{padding:11,borderRadius:9,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+          <select value={storyOutcome} onChange={e=>setStoryOutcome(e.target.value)} style={{padding:11,borderRadius:9,border:"1px solid #806b36",background:"#171717",color:"white"}}><option>Got a job</option><option>Received a grant</option><option>Won a scholarship</option><option>Completed free training</option><option>Started a business</option></select>
+          <textarea required minLength={30} maxLength={1200} rows={3} value={storyText} onChange={e=>setStoryText(e.target.value)} placeholder="Tell us what happened. Please do not include BVN, OTP, passwords or private documents." style={{padding:11,borderRadius:9,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+          <button className="goldBtn" type="submit" disabled={storyLoading}>{storyLoading?"Submitting...":"Submit story for review"}</button>
+          {storyMessage && <p role="status" style={{fontSize:12,color:"#9de0b6"}}>{storyMessage}</p>}
+          <small style={{color:"#a6b0ba"}}>Your story stays private until reviewed and approved. By submitting, you agree it may be displayed publicly if approved.</small>
+        </form>
+      </section>
 
       <section style={{margin:"22px 0",padding:"20px",border:"1px solid rgba(212,175,55,.45)",borderRadius:18,background:"rgba(12,12,12,.72)"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}><Bot size={24}/><div><span className="eyebrow">GROQ AI • LIVE WEB SEARCH</span><h2 style={{margin:"3px 0",fontSize:22}}>Ask the AI assistant</h2></div></div>
