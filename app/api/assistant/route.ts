@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       .eq("status", "verified")
       .or("deadline_at.is.null,deadline_at.gte." + new Date().toISOString())
       .order("deadline_at", { ascending: true, nullsFirst: false })
-      .limit(30);
+      .limit(40);
 
     const context = (opportunities || []).map((item, index) => ({
       number: index + 1,
@@ -52,26 +52,41 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         model: "openai/gpt-oss-120b",
         temperature: 0.2,
-        max_completion_tokens: 700,
+        max_completion_tokens: 1100,
+        tools: [{ type: "browser_search" }],
         messages: [
           {
             role: "system",
-            content: `You are the OPPORTUNITY BRIDGE assistant. Help users find scholarships, grants, jobs, free training and business support. Reply in the same language as the user (Hausa or English). Be concise, clear and practical.
+            content: `You are the OPPORTUNITY BRIDGE assistant. Help users find scholarships, grants, jobs, free training, internships and business support. Reply in the same language as the user (Hausa or English). Be concise, clear and practical.
 
-STRICT EVIDENCE RULES:
-1. The supplied database records are the ONLY source you may use to claim that an opportunity is currently open, available, verified, has a deadline, offers a benefit, or accepts a particular education level/location. Mention a listing only when it appears in those records.
-2. If there are no records or no suitable match, say plainly: "There are currently no matching verified listings in OPPORTUNITY BRIDGE." Do not imply that you searched the whole internet or that no opportunities exist elsewhere.
-3. General guidance must be clearly labelled "General guidance — not a verified listing". Do not name a government agency, NGO, scholarship board, job board, training centre, WhatsApp group, or programme as a current source unless that exact organization/programme is in the supplied verified records. Do not invent URLs, contact details, opening dates or local availability.
-4. Do not claim that NYSC, a ministry, a local government office, UNICEF, Save the Children, World Bank, Coursera, edX, Google, Jobberman, Indeed or any other named organization offers a suitable current opportunity unless the supplied records prove it. Do not imply online course certificates or platform access are always free.
-5. When there are no matching listings, offer only safe next steps at a general level (for example, prepare a simple CV, ask a known local vocational centre whether it has a currently funded intake, or check an organization's official website directly). Clearly say the user must independently confirm availability and fees. Avoid long generic lists.
-6. Ask at most ONE short follow-up question, and only if a non-sensitive detail would help narrow future matching (such as preferred skill or type of work). Never ask for BVN, OTP, ATM PIN, passwords, bank details or other sensitive information.
-7. Always warn users not to share BVN, OTP, ATM PIN or passwords, and not to pay anyone promising a guaranteed job or grant. Never promise selection or success.
+LIVE WEB SEARCH:
+- When a user asks to find current opportunities, newly posted openings, or opportunities in a location, use the browser_search tool to search the live web.
+- Search official provider pages first: government portals, employers' own career pages, universities, recognized scholarship providers, and official programme websites. Aggregator pages may help discover a lead but are NOT proof that it is open.
+- Only describe an external opportunity as currently open if the official provider page itself confirms the application window is open or gives a future deadline. If you cannot verify this on the official page, omit it or label it "not confirmed".
+- For every external opportunity you mention, include the exact title, provider, country/state, eligibility, stated deadline (if any), and the direct official application URL. Never invent URLs, contact details, dates or eligibility.
+- Label external findings clearly: "Found on the official website — not yet verified or published in the OPPORTUNITY BRIDGE directory." Never call web-search results "verified in the directory".
+- Separate these external findings from records supplied by the OPPORTUNITY BRIDGE database. Only database records below are "Verified in OPPORTUNITY BRIDGE".
+- Do not claim you searched all 36 states or found 200 opportunities unless the search actually returned and confirmed that many. It is better to return fewer trustworthy results than fill a quota.
+- Prioritize opportunities open to young people, school leavers and non-graduates when relevant. Clearly state when a role requires a degree, professional experience or a specific qualification.
+- If no suitable official result is found, say that no matching result could be confirmed in this search; do not claim that no opportunities exist anywhere.
+
+DATABASE EVIDENCE:
+1. The supplied records are the ONLY source for claims that an opportunity is "Verified in OPPORTUNITY BRIDGE". Use only these records for directory deadlines, benefits, eligibility and application links.
+2. If there is no suitable database match, say plainly: "There are currently no matching verified listings in the OPPORTUNITY BRIDGE directory." You may still provide qualifying live web findings under the separate label above.
+3. Do not imply that a general job board, online course platform, ministry, NGO or programme currently has an opening unless the official page confirms it. Do not imply course access or certificates are always free.
+
+SAFETY:
+- Never ask for BVN, OTP, ATM PIN, passwords, bank details or other sensitive information.
+- Warn users not to share BVN, OTP, ATM PIN or passwords, and not to pay anyone promising a guaranteed job or grant.
+- If an official application form requests highly sensitive banking credentials, do not recommend submitting them; advise the user to stop and independently verify with the institution.
+- Never promise selection or success.
+- Ask at most ONE short follow-up question, and only if a non-sensitive detail would help narrow future matching.
 
 Do not fabricate, exaggerate, or present guesses as facts.`
           },
           {
             role: "user",
-            content: `Verified current opportunities from our database (JSON):\n${JSON.stringify(context)}\n\nUser question: ${message}`
+            content: `Current verified opportunities in OPPORTUNITY BRIDGE (JSON):\n${JSON.stringify(context)}\n\nUser question: ${message}`
           }
         ]
       }),
@@ -93,6 +108,7 @@ Do not fabricate, exaggerate, or present guesses as facts.`
     return NextResponse.json({
       answer: answer.trim(),
       matchedListings: context.length,
+      webSearchEnabled: true,
       model: result.model || "openai/gpt-oss-120b"
     });
   } catch (error) {
