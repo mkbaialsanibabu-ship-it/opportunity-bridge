@@ -25,7 +25,7 @@ export default function Home() {
             <a href="#opportunities" onClick={() => setMenuOpen(false)}>Opportunities</a>
             <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a>
             <a href="#safety" onClick={() => setMenuOpen(false)}>Safety</a>
-            <a className="nav-login" href="#access">Log in <ArrowRight size={15}/></a>
+            <a className="nav-login" href="/login">Log in <ArrowRight size={15}/></a>
           </div>
         </nav>
       </header>
@@ -35,7 +35,7 @@ export default function Home() {
           <div className="eyebrow"><span className="pulse"/> YOUR NEXT CHAPTER STARTS HERE</div>
           <h1>Find the opportunity.<br/><span>Build your future.</span></h1>
           <p className="hero-text">A smarter way to discover scholarships, grants, jobs, free training and support opportunities — gathered in one place.</p>
-          <div className="hero-actions"><a className="primary-btn" href="#access">Explore opportunities <ArrowRight size={18}/></a><a className="text-btn" href="#how-it-works">See how it works <span>↗</span></a></div>
+          <div className="hero-actions"><a className="primary-btn" href="/opportunities">Explore opportunities <ArrowRight size={18}/></a><a className="text-btn" href="#how-it-works">See how it works <span>↗</span></a></div>
           <div className="trust-row"><span><BadgeCheck size={17}/> Review-focused listings</span><span><ShieldAlert size={17}/> Safety-first platform</span></div>
         </div>
         <div className="hero-art" aria-label="Opportunity network illustration">
@@ -53,16 +53,16 @@ export default function Home() {
 
       <section id="opportunities" className="section container">
         <div className="section-heading"><div><div className="eyebrow">EXPLORE YOUR OPTIONS</div><h2>Opportunities for <span>every ambition.</span></h2></div><p>Find a path that matches your goals, skills and circumstances.</p></div>
-        <div className="category-grid">{categories.map(({icon: Icon,title,desc,count}) => <article className="category-card" key={title}><div className="category-icon"><Icon size={24}/></div><span className="category-label">{count}</span><h3>{title}</h3><p>{desc}</p><a href="#access" aria-label={`Explore ${title}`}><ArrowRight size={18}/></a></article>)}</div>
+        <div className="category-grid">{categories.map(({icon: Icon,title,desc,count}) => <article className="category-card" key={title}><div className="category-icon"><Icon size={24}/></div><span className="category-label">{count}</span><h3>{title}</h3><p>{desc}</p><a href="/opportunities" aria-label={`Explore ${title}`}><ArrowRight size={18}/></a></article>)}</div>
       </section>
 
       <section id="how-it-works" className="match-section">
-        <div className="container match-inner"><div className="match-icon"><Sparkles size={30}/></div><div><div className="eyebrow">A SMARTER WAY TO SEARCH</div><h2>Meet your opportunity match.</h2><p>Tell us about your education, location and goals. The Smart Match assistant is designed to help surface relevant opportunities — nearby and beyond.</p></div><a className="outline-btn" href="#access">Discover Smart Match <ArrowRight size={17}/></a></div>
+        <div className="container match-inner"><div className="match-icon"><Sparkles size={30}/></div><div><div className="eyebrow">A SMARTER WAY TO SEARCH</div><h2>Meet your opportunity match.</h2><p>Tell us about your education, location and goals. The Smart Match assistant is designed to help surface relevant opportunities — nearby and beyond.</p></div><a className="outline-btn" href="/opportunities">Discover Smart Match <ArrowRight size={17}/></a></div>
       </section>
 
       <section id="safety" className="safety-section container"><div className="safety-symbol"><ShieldAlert size={28}/></div><div><div className="eyebrow">YOUR SAFETY MATTERS</div><h2>Stay alert. Apply safely.</h2><p>Opportunity Bridge aims to direct users to official application sources. Always verify the organisation and website before sharing information or making a payment.</p></div><div className="safety-points"><span><BadgeCheck size={16}/> Review before publishing</span><span><BadgeCheck size={16}/> Official links where available</span><span><BadgeCheck size={16}/> No requests for your OTP or password</span></div></section>
 
-      <section id="access" className="access-section"><div className="container access-card"><div className="eyebrow">TAKE THE NEXT STEP</div><h2>Your next opportunity is<br/><span>worth discovering.</span></h2><p>Account access and the payment process will be enabled after secure authentication and payment integration are configured.</p><div className="access-actions"><button className="primary-btn" onClick={() => setWarningOpen(true)}>Continue safely <ArrowRight size={18}/></button><span className="secure-note"><ShieldAlert size={15}/> Never share OTP, BVN or passwords</span></div></div></section>
+      <section id="access" className="access-section"><div className="container access-card"><div className="eyebrow">TAKE THE NEXT STEP</div><h2>Your next opportunity is<br/><span>worth discovering.</span></h2><p>Explore the directory now. Create an account to prepare for personalised features. Secure sign-in and payment will be enabled only after setup is complete.</p><div className="access-actions"><a className="primary-btn" href="/signup">Create your account <ArrowRight size={18}/></a><a className="text-btn" href="/login">Already registered? Log in</a><span className="secure-note"><ShieldAlert size={15}/> Never share OTP, BVN or passwords</span></div></div></section>
 
       <footer className="footer"><div className="container footer-inner"><a className="brand" href="#"><span className="brand-mark"><Globe2 size={20}/></span><span>OPPORTUNITY<span className="gold"> BRIDGE</span><small>CONNECTING PEOPLE TO POSSIBILITIES</small></span></a><p>Discover responsibly. Apply confidently.</p><small>© {new Date().getFullYear()} Opportunity Bridge. All rights reserved.</small></div></footer>
 
