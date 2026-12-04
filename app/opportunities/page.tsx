@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Search, Globe2, ShieldCheck, ExternalLink, GraduationCap, BriefcaseBusiness, HandCoins, BookOpenCheck, Sparkles, Send, Bot, LoaderCircle } from "lucide-react";
+import { Search, Globe2, ShieldCheck, ExternalLink, GraduationCap, BriefcaseBusiness, HandCoins, BookOpenCheck, Sparkles, Send, Bot, LoaderCircle, BookmarkCheck, ClipboardList, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import AuthProfile from "@/app/components/AuthProfile";
+
+type Application = { id: string; opportunity_id: string; status: string; applied_at: string | null; notes: string | null; updated_at: string; opportunities: { title: string; category: string; application_url: string; deadline_at: string | null } | null; };
 
 type Opportunity = {
   id: string; title: string; category: string; country: string | null;
@@ -46,12 +48,18 @@ export default function Opportunities() {
   const [answer, setAnswer] = useState("");
   const [aiError, setAiError] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [applicationMessage, setApplicationMessage] = useState("");
+  const [applicationError, setApplicationError] = useState("");
 
   useEffect(() => {
     let active = true;
     async function load() {
       const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData.session) { window.location.replace("/"); return; }
+      const { data: applicationData } = await supabase.from("user_applications").select("id,opportunity_id,status,applied_at,notes,updated_at,opportunities(title,category,application_url,deadline_at)").eq("user_id", sessionData.session.user.id).order("updated_at", { ascending: false });
+      if (active) setApplications((applicationData ?? []) as unknown as Application[]);
       const { data, error } = await supabase
         .from("opportunities")
         .select("id,title,category,country,location,description,eligibility,benefit,source_name,application_url,deadline_at,region_scope")
@@ -90,6 +98,42 @@ export default function Opportunities() {
     }
   }
 
+  async function saveApplication(opportunityId: string) {
+    setSavingId(opportunityId); setApplicationMessage(""); setApplicationError("");
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const user = sessionData.session?.user;
+      if (!user) throw new Error("Please sign in again.");
+      const { error } = await supabase.from("user_applications").upsert(
+        { user_id: user.id, opportunity_id: opportunityId, status: "saved", updated_at: new Date().toISOString() },
+        { onConflict: "user_id,opportunity_id" }
+      );
+      if (error) throw error;
+      const { data } = await supabase.from("user_applications").select("id,opportunity_id,status,applied_at,notes,updated_at,opportunities(title,category,application_url,deadline_at)").eq("user_id", user.id).order("updated_at", { ascending: false });
+      setApplications((data ?? []) as unknown as Application[]);
+      setApplicationMessage("Opportunity saved to My Applications.");
+    } catch (err) {
+      setApplicationError(err instanceof Error ? err.message : "Could not save this opportunity.");
+    } finally { setSavingId(null); }
+  }
+
+  async function updateApplicationStatus(id: string, status: string) {
+    setApplicationError(""); setApplicationMessage("");
+    const { error } = await supabase.from("user_applications").update({
+      status,
+      applied_at: status === "applied" ? new Date().toISOString() : undefined,
+      updated_at: new Date().toISOString()
+    }).eq("id", id);
+    if (error) { setApplicationError("Could not update application status. Please try again."); return; }
+    setApplications(current => current.map(item => item.id === id ? { ...item, status, applied_at: status === "applied" ? new Date().toISOString() : item.applied_at, updated_at: new Date().toISOString() } : item));
+  }
+
+  async function removeApplication(id: string) {
+    const { error } = await supabase.from("user_applications").delete().eq("id", id);
+    if (error) { setApplicationError("Could not remove this saved opportunity."); return; }
+    setApplications(current => current.filter(item => item.id !== id));
+  }
+
   const filtered = useMemo(() => rows.filter(x => {
     const haystack = [x.title, x.category, x.country, x.location, x.region_scope, x.description].join(" ").toLowerCase();
     const regionText = [x.country, x.location, x.region_scope].filter(Boolean).join(" ").toLowerCase();
@@ -104,6 +148,21 @@ export default function Opportunities() {
   return (
     <main className="directory">
       <div className="directoryTop"><div><span className="eyebrow">OPPORTUNITY BRIDGE • YOUR ACCOUNT</span><h1 style={{fontSize:"clamp(26px,4vw,38px)",margin:"10px 0 0"}}>Your dashboard</h1></div><AuthProfile /></div>
+      <section style={{margin:"20px 0 26px",padding:18,border:"1px solid rgba(217,181,109,.38)",borderRadius:16,background:"linear-gradient(145deg,rgba(20,29,38,.96),rgba(10,16,22,.96))"}}>
+        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:6}}><ClipboardList size={23} color="#d9b56d"/><div><span className="eyebrow">PERSONAL TRACKER</span><h2 style={{fontSize:22,margin:"3px 0"}}>My Applications</h2></div></div>
+        <p style={{fontSize:13,color:"#a6b0ba",lineHeight:1.6,margin:"5px 0 14px"}}>Ajiye damar da kake so, sannan ka sabunta matsayin neman aikinka. Saved opportunities ɗinka na nan a account ɗinka.</p>
+        <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:14}}>
+          {["saved","applied","shortlisted","interview","successful","rejected"].map(status=><span key={status} style={{fontSize:10,padding:"5px 8px",borderRadius:20,border:"1px solid rgba(217,181,109,.25)",color:"#e8d39e"}}>{status === "saved" ? "Saved" : status === "applied" ? "Applied" : status === "shortlisted" ? "Shortlisted" : status === "interview" ? "Interview" : status === "successful" ? "Successful" : "Not selected"}</span>)}
+        </div>
+        {applicationError && <p role="alert" style={{color:"#ff9b9b",fontSize:12}}>{applicationError}</p>}
+        {applicationMessage && <p role="status" style={{color:"#9de0b6",fontSize:12}}>{applicationMessage}</p>}
+        {applications.length === 0 ? <div style={{padding:16,borderRadius:12,background:"rgba(255,255,255,.035)",textAlign:"center"}}><BookmarkCheck size={26} color="#d9b56d"/><p style={{margin:"8px 0 4px",fontWeight:700}}>No saved applications yet</p><p style={{margin:0,fontSize:12,color:"#a6b0ba"}}>Danna “Save to My Applications” a duk damar da kake son nema.</p></div> :
+          <div style={{display:"grid",gap:10}}>{applications.map(app=><article key={app.id} style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) auto",gap:12,alignItems:"center",padding:13,borderRadius:12,background:"rgba(255,255,255,.045)",border:"1px solid rgba(255,255,255,.07)"}}>
+            <div style={{minWidth:0}}><b style={{fontSize:13,display:"block",overflowWrap:"anywhere"}}>{app.opportunities?.title || "Saved opportunity"}</b><small style={{color:"#a6b0ba"}}>{app.opportunities?.category || "Opportunity"}{app.opportunities?.deadline_at ? " • Deadline: "+new Date(app.opportunities.deadline_at).toLocaleDateString() : ""}</small><div style={{display:"flex",gap:8,marginTop:8,flexWrap:"wrap"}}><select aria-label="Update application status" value={app.status} onChange={e=>updateApplicationStatus(app.id,e.target.value)} style={{padding:"7px 9px",borderRadius:8,background:"#101923",color:"#f6f7f8",border:"1px solid #806b36",fontSize:11}}><option value="saved">Saved</option><option value="applied">Applied</option><option value="shortlisted">Shortlisted</option><option value="interview">Interview</option><option value="successful">Successful</option><option value="rejected">Not selected</option></select>{app.opportunities?.application_url && <a href={app.opportunities.application_url} target="_blank" rel="noopener noreferrer" style={{fontSize:11,color:"#e8c75a",alignSelf:"center",textDecoration:"underline"}}>Open application</a>}</div></div>
+            <button type="button" onClick={()=>removeApplication(app.id)} aria-label="Remove saved application" title="Remove" style={{border:"1px solid rgba(255,255,255,.13)",background:"transparent",color:"#b9c2ca",borderRadius:8,padding:9}}><Trash2 size={15}/></button>
+          </article>)}</div>}
+      </section>
+
 
       <section style={{margin:"22px 0",padding:"20px",border:"1px solid rgba(212,175,55,.45)",borderRadius:18,background:"rgba(12,12,12,.72)"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}><Bot size={24}/><div><span className="eyebrow">GROQ AI • LIVE WEB SEARCH</span><h2 style={{margin:"3px 0",fontSize:22}}>Ask the AI assistant</h2></div></div>
@@ -133,6 +192,7 @@ export default function Opportunities() {
           {x.benefit && <p><b>Benefit:</b> {x.benefit}</p>}
           {x.deadline_at && <p><b>Deadline:</b> {new Date(x.deadline_at).toLocaleDateString()}</p>}
           <span className="review"><ShieldCheck size={14}/> Verified source: {x.source_name}</span>
+          <button type="button" onClick={()=>saveApplication(x.id)} disabled={savingId===x.id || applications.some(a=>a.opportunity_id===x.id)} style={{width:"100%",marginTop:10,padding:"11px 13px",borderRadius:8,border:"1px solid rgba(217,181,109,.5)",background:"rgba(217,181,109,.08)",color:"#f1d69a",fontWeight:700,fontSize:12,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>{savingId===x.id ? "Saving..." : applications.some(a=>a.opportunity_id===x.id) ? "Saved to My Applications" : <><BookmarkCheck size={15}/> Save to My Applications</>}</button>
           <a className="primary-btn" href={x.application_url} target="_blank" rel="noopener noreferrer">Official application <ExternalLink size={15}/></a>
         </article>})}</div>}
       <p className="dirNote">Always confirm eligibility and deadlines on the provider's official website. We do not guarantee selection or funding.</p>
