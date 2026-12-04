@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, Search, Globe2, ShieldCheck, ExternalLink, GraduationCap, BriefcaseBusiness, HandCoins, BookOpenCheck, Sparkles } from "lucide-react";
+import { Search, Globe2, ShieldCheck, ExternalLink, GraduationCap, BriefcaseBusiness, HandCoins, BookOpenCheck, Sparkles, Send, Bot, LoaderCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import AuthProfile from "@/app/components/AuthProfile";
 
@@ -27,18 +26,21 @@ const icons: Record<string, typeof GraduationCap> = {
 };
 
 export default function Opportunities() {
-  const router = useRouter();
-  const [authChecking, setAuthChecking] = useState(true);
   const [rows, setRows] = useState<Opportunity[]>([]);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [aiError, setAiError] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
 
   useEffect(() => {
     let active = true;
     async function load() {
-      setLoading(true);
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) { window.location.replace("/"); return; }
       const { data, error } = await supabase
         .from("opportunities")
         .select("id,title,category,country,location,description,eligibility,benefit,source_name,application_url,deadline_at")
@@ -54,6 +56,29 @@ export default function Opportunities() {
     return () => { active = false; };
   }, []);
 
+  async function askAssistant(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!question.trim() || aiLoading) return;
+    setAiLoading(true); setAiError(""); setAnswer("");
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) throw new Error("Please sign in again.");
+      const response = await fetch("/api/assistant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ message: question.trim() })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "AI request failed.");
+      setAnswer(result.answer);
+    } catch (err) {
+      setAiError(err instanceof Error ? err.message : "Could not contact the AI. Try again.");
+    } finally {
+      setAiLoading(false);
+    }
+  }
+
   const filtered = useMemo(() => rows.filter(x =>
     (cat === "All" || x.category === cat) &&
     [x.title, x.category, x.country, x.location, x.description].join(" ").toLowerCase().includes(q.toLowerCase())
@@ -62,6 +87,19 @@ export default function Opportunities() {
   return (
     <main className="directory">
       <div className="directoryTop"><div><span className="eyebrow">OPPORTUNITY BRIDGE • YOUR ACCOUNT</span><h1 style={{fontSize:"clamp(26px,4vw,38px)",margin:"10px 0 0"}}>Your dashboard</h1></div><AuthProfile /></div>
+
+      <section style={{margin:"22px 0",padding:"20px",border:"1px solid rgba(212,175,55,.45)",borderRadius:18,background:"rgba(12,12,12,.72)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}><Bot size={24}/><div><span className="eyebrow">GROQ AI • OPPORTUNITY GUIDE</span><h2 style={{margin:"3px 0",fontSize:22}}>Ask the AI assistant</h2></div></div>
+        <p style={{margin:"0 0 14px",lineHeight:1.6}}>Tell us your education, location and the kind of support you need. Hausa or English is welcome.</p>
+        <form onSubmit={askAssistant} style={{display:"grid",gap:10}}>
+          <textarea value={question} onChange={e=>setQuestion(e.target.value)} maxLength={700} rows={3} placeholder="Example: I finished JSS3 and live in Maiduguri. Find free skills training and jobs for me." style={{width:"100%",padding:13,borderRadius:12,border:"1px solid #806b36",background:"#171717",color:"white",resize:"vertical"}} />
+          <button type="submit" disabled={aiLoading || question.trim().length<3} className="goldBtn" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>{aiLoading ? <><LoaderCircle size={17} className="spin"/> Thinking...</> : <><Send size={16}/> Ask AI</>}</button>
+        </form>
+        {aiError && <p role="alert" style={{color:"#ff9b9b",marginBottom:0}}>{aiError}</p>}
+        {answer && <div style={{marginTop:16,padding:14,borderRadius:12,background:"rgba(255,255,255,.06)",lineHeight:1.7,whiteSpace:"pre-wrap"}}><b style={{display:"block",marginBottom:8}}>OPPORTUNITY BRIDGE AI</b>{answer}</div>}
+        <p style={{fontSize:12,opacity:.75,margin:"12px 0 0"}}>AI advice can make mistakes. Only listings marked verified in this directory are treated as confirmed. Never share BVN, OTP or PIN.</p>
+      </section>
+
       <span className="eyebrow">OPPORTUNITY BRIDGE DIRECTORY</span>
       <h1>Explore opportunities</h1>
       <p>Discover verified scholarships, grants, jobs, free training and business support from official sources.</p>
