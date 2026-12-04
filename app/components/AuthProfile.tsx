@@ -29,7 +29,7 @@ export default function AuthProfile() {
     const { error } = await supabase.auth.signOut();
     if (!error) {
       setUser(null);
-      router.replace("/login");
+      router.replace("/");
     } else {
       setBusy(false);
     }
