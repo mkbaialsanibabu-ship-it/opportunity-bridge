@@ -9,3 +9,21 @@
 
 /* Signed-in account header */
 .directoryTop{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}.accountBar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 12px;border:1px solid rgba(217,181,109,.25);border-radius:12px;background:#101923;max-width:100%}.accountIdentity{display:flex;align-items:center;gap:10px;min-width:0}.accountAvatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;background:rgba(217,181,109,.13);color:var(--gold)}.accountDetails{display:grid;gap:3px;min-width:0}.accountDetails b{font-size:12px;color:#f6f7f8;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.accountDetails small{font-size:10px;color:#a6b0ba;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.accountLogout{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(217,181,109,.35);background:transparent;color:var(--gold2);padding:9px 11px;border-radius:8px;font-size:11px;white-space:nowrap}.accountLogout:disabled{opacity:.55}@media(max-width:560px){.directoryTop{align-items:stretch;flex-direction:column}.accountBar{width:100%}}
+
+
+/* OPPORTUNITY BRIDGE: spacious directory and three-across opportunity cards */
+.directory{width:min(1680px,calc(100% - 56px));max-width:1680px;margin:0 auto;padding:22px 0 56px}
+.directory .listingGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch;width:100%;margin-top:20px}
+.directory .listing{min-width:0;min-height:100%;height:100%;display:flex;flex-direction:column;padding:22px;border:1px solid rgba(217,181,109,.24);border-radius:16px;background:linear-gradient(155deg,rgba(20,31,42,.98),rgba(10,16,23,.98));box-shadow:0 12px 32px rgba(0,0,0,.16);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.directory .listing:hover{transform:translateY(-3px);border-color:rgba(217,181,109,.55);box-shadow:0 18px 38px rgba(0,0,0,.24)}
+.directory .listing h2{font:800 19px/1.35 Manrope,sans-serif;letter-spacing:-.25px;margin:15px 0 10px;overflow-wrap:anywhere}
+.directory .listing p{font-size:13px;line-height:1.7;color:#c0c9d1;overflow-wrap:anywhere}
+.directory .listing .review{margin-top:auto;padding-top:10px}
+.directory .listing .primary-btn{width:100%;margin-top:10px;min-height:44px}
+.directory .listingIcon{width:46px;height:46px;flex:0 0 46px;border-radius:12px;display:grid;place-items:center;background:rgba(217,181,109,.12);color:#e8c75a}
+.directory .dirSearch{width:100%;min-height:54px}
+.directory .filters{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0 20px}
+.directory .filters button{min-height:40px;padding:9px 16px;border-radius:999px}
+@media(max-width:1050px){.directory{width:calc(100% - 40px)}.directory .listingGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(max-width:640px){.directory{width:calc(100% - 28px);padding-top:12px}.directory .listingGrid{grid-template-columns:minmax(0,1fr);gap:14px}.directory .listing{padding:18px}.directory .listing h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.directory .listing{transition:none}.directory .listing:hover{transform:none}}
