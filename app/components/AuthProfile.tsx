@@ -35,7 +35,7 @@ export default function AuthProfile() {
     }
   }
 
-  if (!user) return null;
+  if (!user) return <a className="accountLogout" href="/login">Sign in / Create account</a>;
   const displayName = user.user_metadata?.full_name || user.user_metadata?.name || "My profile";
 
   return (
