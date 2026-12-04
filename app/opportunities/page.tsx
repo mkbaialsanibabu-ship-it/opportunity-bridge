@@ -26,6 +26,15 @@ const icons: Record<string, typeof GraduationCap> = {
   training: BookOpenCheck, business_support: Sparkles,
 };
 
+function renderAiAnswer(value: string) {
+  return value.split(/(https?:\/\/[^\s]+)/g).map((part, index) => {
+    if (!/^https?:\/\//i.test(part)) return part;
+    const clean = part.replace(/[),.;!?]+$/, "");
+    const suffix = part.slice(clean.length);
+    return <span key={index}><a href={clean} target="_blank" rel="noopener noreferrer" style={{color:"#e8c75a",textDecoration:"underline",overflowWrap:"anywhere"}}>{clean}</a>{suffix}</span>;
+  });
+}
+
 export default function Opportunities() {
   const [rows, setRows] = useState<Opportunity[]>([]);
   const [q, setQ] = useState("");
@@ -97,15 +106,15 @@ export default function Opportunities() {
       <div className="directoryTop"><div><span className="eyebrow">OPPORTUNITY BRIDGE • YOUR ACCOUNT</span><h1 style={{fontSize:"clamp(26px,4vw,38px)",margin:"10px 0 0"}}>Your dashboard</h1></div><AuthProfile /></div>
 
       <section style={{margin:"22px 0",padding:"20px",border:"1px solid rgba(212,175,55,.45)",borderRadius:18,background:"rgba(12,12,12,.72)"}}>
-        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}><Bot size={24}/><div><span className="eyebrow">GROQ AI • OPPORTUNITY GUIDE</span><h2 style={{margin:"3px 0",fontSize:22}}>Ask the AI assistant</h2></div></div>
-        <p style={{margin:"0 0 14px",lineHeight:1.6}}>Tell us your education, location and the kind of support you need. Hausa or English is welcome.</p>
+        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}><Bot size={24}/><div><span className="eyebrow">GROQ AI • LIVE WEB SEARCH</span><h2 style={{margin:"3px 0",fontSize:22}}>Ask the AI assistant</h2></div></div>
+        <p style={{margin:"0 0 14px",lineHeight:1.6}}>Ask about jobs, grants, scholarships or free training. The AI can search current official websites worldwide, across Africa and in Nigeria. Hausa or English is welcome.</p>
         <form onSubmit={askAssistant} style={{display:"grid",gap:10}}>
-          <textarea value={question} onChange={e=>setQuestion(e.target.value)} maxLength={700} rows={3} placeholder="Example: I finished JSS3 and live in Maiduguri. Find free skills training and jobs for me." style={{width:"100%",padding:13,borderRadius:12,border:"1px solid #806b36",background:"#171717",color:"white",resize:"vertical"}} />
-          <button type="submit" disabled={aiLoading || question.trim().length<3} className="goldBtn" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>{aiLoading ? <><LoaderCircle size={17} className="spin"/> Thinking...</> : <><Send size={16}/> Ask AI</>}</button>
+          <textarea value={question} onChange={e=>setQuestion(e.target.value)} maxLength={700} rows={3} placeholder="Example: Find free skills training and jobs for JSS3 school leavers in Borno and other Nigerian states." style={{width:"100%",padding:13,borderRadius:12,border:"1px solid #806b36",background:"#171717",color:"white",resize:"vertical"}} />
+          <button type="submit" disabled={aiLoading || question.trim().length<3} className="goldBtn" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>{aiLoading ? <><LoaderCircle size={17} className="spin"/> Searching official websites...</> : <><Send size={16}/> Ask AI</>}</button>
         </form>
         {aiError && <p role="alert" style={{color:"#ff9b9b",marginBottom:0}}>{aiError}</p>}
-        {answer && <div style={{marginTop:16,padding:14,borderRadius:12,background:"rgba(255,255,255,.06)",lineHeight:1.7,whiteSpace:"pre-wrap"}}><b style={{display:"block",marginBottom:8}}>OPPORTUNITY BRIDGE AI</b>{answer}</div>}
-        <p style={{fontSize:12,opacity:.75,margin:"12px 0 0"}}>AI advice can make mistakes. Only listings marked verified in this directory are treated as confirmed. Never share BVN, OTP or PIN.</p>
+        {answer && <div style={{marginTop:16,padding:14,borderRadius:12,background:"rgba(255,255,255,.06)",lineHeight:1.7,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}><b style={{display:"block",marginBottom:8}}>OPPORTUNITY BRIDGE AI</b>{renderAiAnswer(answer)}</div>}
+        <p style={{fontSize:12,opacity:.75,margin:"12px 0 0"}}>Live web findings are not automatically verified or added to the directory. Only listings marked Verified in the directory are confirmed by OPPORTUNITY BRIDGE. Never share BVN, OTP, PIN or passwords.</p>
       </section>
 
       <span className="eyebrow">OPPORTUNITY BRIDGE DIRECTORY</span>
