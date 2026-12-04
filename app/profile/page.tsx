@@ -37,27 +37,42 @@ export default function ProfilePage() {
   useEffect(() => {
     let active = true;
     async function load() {
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
-      if (authError || !user) { router.replace("/login"); return; }
-      if (!active) return;
-      setUserId(user.id); setEmail(user.email ?? "");
-      const { data: activityRows } = await supabase.from("user_applications").select("status").eq("user_id",user.id);
-      if (active && activityRows) setActivity({
-        saved: activityRows.length,
-        applied: activityRows.filter(row=>row.status !== "saved").length,
-        successful: activityRows.filter(row=>row.status === "successful").length
-      });
-      const { data, error: profileError } = await supabase.from("profiles").select("full_name,preferred_language,bio,city,state,country,education_level,skills,career_interests,website_url,linkedin_url,avatar_url,cover_url").eq("id",user.id).maybeSingle();
-      if (!active) return;
-      if (profileError) setError("Could not load your profile. Please refresh and try again.");
-      if (data) {
-        const next = { ...emptyProfile, ...data, skills: data.skills ?? [], career_interests: data.career_interests ?? [] } as Profile;
-        setProfile(next); setSkillsText(next.skills.join(", ")); setInterestsText(next.career_interests.join(", "));
-      } else {
-        const initialName = user.user_metadata?.full_name || user.user_metadata?.name || "";
-        setProfile(p=>({...p,full_name:initialName}));
+      try {
+        const { data: authData, error: authError } = await supabase.auth.getUser();
+        const user = authData?.user;
+        if (authError || !user) { if (active) router.replace("/login"); return; }
+        if (!active) return;
+        setUserId(user.id); setEmail(user.email ?? "");
+        const { data: activityRows, error: activityError } = await supabase.from("user_applications").select("status").eq("user_id",user.id);
+        if (!active) return;
+        if (!activityError && Array.isArray(activityRows)) setActivity({
+          saved: activityRows.length,
+          applied: activityRows.filter(row=>row?.status !== "saved").length,
+          successful: activityRows.filter(row=>row?.status === "successful").length
+        });
+        const { data, error: profileError } = await supabase.from("profiles").select("full_name,preferred_language,bio,city,state,country,education_level,skills,career_interests,website_url,linkedin_url,avatar_url,cover_url").eq("id",user.id).maybeSingle();
+        if (!active) return;
+        if (profileError) setError("Some profile details could not be loaded. You can still complete and save your profile.");
+        if (data) {
+          const asText = (value: unknown, fallback = "") => typeof value === "string" ? value : fallback;
+          const asList = (value: unknown): string[] => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+          const next: Profile = {
+            full_name: asText(data.full_name), preferred_language: asText(data.preferred_language,"English") || "English",
+            bio: asText(data.bio), city: asText(data.city), state: asText(data.state), country: asText(data.country,"Nigeria") || "Nigeria",
+            education_level: asText(data.education_level), skills: asList(data.skills), career_interests: asList(data.career_interests),
+            website_url: asText(data.website_url), linkedin_url: asText(data.linkedin_url), avatar_url: asText(data.avatar_url), cover_url: asText(data.cover_url)
+          };
+          setProfile(next); setSkillsText(next.skills.join(", ")); setInterestsText(next.career_interests.join(", "));
+        } else {
+          const initialName = user.user_metadata?.full_name || user.user_metadata?.name || "";
+          setProfile(p=>({...p,full_name:typeof initialName === "string" ? initialName : ""}));
+        }
+      } catch (loadError) {
+        console.error("Profile load failed:", loadError);
+        if (active) setError("We could not load some account details. Please check your connection and try again.");
+      } finally {
+        if (active) setLoading(false);
       }
-      setLoading(false);
     }
     load();
     return () => { active=false; };
