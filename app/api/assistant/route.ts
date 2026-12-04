@@ -89,11 +89,27 @@ export async function POST(request: NextRequest) {
     const ranked = (opportunities || [])
       .map(item => ({ item, score: rankOpportunity(item, message) }))
       .sort((a, b) => b.score - a.score || (a.item.deadline_at || "9999").localeCompare(b.item.deadline_at || "9999"))
-      .slice(0, 60);
+      .slice(0, 12);
+
+    // Keep the Groq prompt small: send only the strongest matches and
+    // cap every free-text field so long listings cannot exhaust the TPM limit.
+    const shortText = (value: unknown, max: number) =>
+      typeof value === "string" ? value.replace(/\\s+/g, " ").trim().slice(0, max) : "";
 
     const context = ranked.map(({ item }, index) => ({
       number: index + 1,
-      ...item
+      title: shortText(item.title, 120),
+      category: shortText(item.category, 32),
+      country: shortText(item.country, 60),
+      location: shortText(item.location, 80),
+      region_scope: shortText(item.region_scope, 60),
+      description: shortText(item.description, 320),
+      eligibility: shortText(item.eligibility, 220),
+      benefit: shortText(item.benefit, 180),
+      source_name: shortText(item.source_name, 80),
+      source_url: shortText(item.source_url, 220),
+      application_url: shortText(item.application_url, 220),
+      deadline_at: shortText(item.deadline_at, 32)
     }));
 
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -105,7 +121,7 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         model: "openai/gpt-oss-120b",
         temperature: 0.2,
-        max_completion_tokens: 1100,
+        max_completion_tokens: 850,
         tools: [{ type: "browser_search" }],
         messages: [
           {
