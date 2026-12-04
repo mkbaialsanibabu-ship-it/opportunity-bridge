@@ -40,10 +40,10 @@ export default function AuthProfile() {
 
   return (
     <div className="accountBar">
-      <div className="accountIdentity">
+      <a href="/profile" className="accountIdentity" style={{textDecoration:"none",color:"inherit"}}>
         <span className="accountAvatar"><UserRound size={19}/></span>
-        <span className="accountDetails"><b>{displayName}</b><small>{user.email}</small></span>
-      </div>
+        <span className="accountDetails"><b>{displayName}</b><small>{user.email}</small><small style={{color:"#d9b56d"}}>View profile →</small></span>
+      </a>
       <button className="accountLogout" onClick={logout} disabled={busy}>
         <LogOut size={15}/>{busy ? "Logging out..." : "Log out"}
       </button>
