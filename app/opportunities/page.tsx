@@ -42,6 +42,7 @@ export default function Opportunities() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
   const [region, setRegion] = useState("All regions");
+  const [countryFilter, setCountryFilter] = useState("All countries");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [question, setQuestion] = useState("");
@@ -142,6 +143,8 @@ export default function Opportunities() {
     setApplications(current => current.filter(item => item.id !== id));
   }
 
+  const availableCountries = useMemo(() => Array.from(new Set(rows.map(x => (x.country || "").trim()).filter(Boolean))).sort((a,b)=>a.localeCompare(b)), [rows]);
+
   const filtered = useMemo(() => rows.filter(x => {
     const haystack = [x.title, x.category, x.country, x.location, x.region_scope, x.description].join(" ").toLowerCase();
     const regionText = [x.country, x.location, x.region_scope].filter(Boolean).join(" ").toLowerCase();
@@ -150,8 +153,9 @@ export default function Opportunities() {
       || (region === "Africa" && /africa|pan-african/.test(regionText))
       || (region === "Nigeria" && /nigeria/.test(regionText))
       || (states.includes(region) && regionText.includes(region.toLowerCase()));
-    return regionMatch && (cat === "All" || x.category === cat) && haystack.includes(q.toLowerCase());
-  }), [rows, q, cat, region]);
+    const countryMatch = countryFilter === "All countries" || (x.country || "").trim().toLowerCase() === countryFilter.toLowerCase();
+    return countryMatch && regionMatch && (cat === "All" || x.category === cat) && haystack.includes(q.toLowerCase());
+  }), [rows, q, cat, region, countryFilter]);
 
   const now = Date.now();
   const freshOpportunities = rows.filter(x => {
@@ -321,7 +325,7 @@ export default function Opportunities() {
       <h1>Explore opportunities</h1>
       <p>Discover verified scholarships, grants, jobs, free training and business support from official sources worldwide, across Africa and throughout Nigeria.</p>
       <div className="dirSearch"><Search/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search by title, category or region"/></div>
-      <div style={{margin:"12px 0"}}><select aria-label="Filter by country or Nigerian state" value={region} onChange={e=>setRegion(e.target.value)} style={{width:"100%",maxWidth:420,padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}><option>All regions</option><option>Global</option><option>Africa</option><option>Nigeria</option><optgroup label="Nigeria • 36 States and FCT">{states.map(s=><option key={s} value={s}>{s}</option>)}</optgroup></select></div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,240px),1fr))",gap:10,margin:"12px 0"}}><label style={{display:"grid",gap:5,fontSize:11,color:"#e8d39e",fontWeight:800}}>FILTER BY COUNTRY<select aria-label="Filter opportunities by country" value={countryFilter} onChange={e=>setCountryFilter(e.target.value)} style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}><option>All countries</option>{availableCountries.map(country=><option key={country} value={country}>{country}</option>)}</select></label><label style={{display:"grid",gap:5,fontSize:11,color:"#e8d39e",fontWeight:800}}>FILTER BY REGION / NIGERIAN STATE<select aria-label="Filter by region or Nigerian state" value={region} onChange={e=>setRegion(e.target.value)} style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}><option>All regions</option><option>Global</option><option>Africa</option><option>Nigeria</option><optgroup label="Nigeria • 36 States and FCT">{states.map(s=><option key={s} value={s}>{s}</option>)}</optgroup></select></label></div>
       <div className="filters">{categories.map(x=><button className={cat===x.value?"active":""} onClick={()=>setCat(x.value)} key={x.value}>{x.label}</button>)}</div>
       {loading ? <p className="dirNote">Loading verified opportunities...</p> :
         error ? <p className="dirNote" role="alert">{error}</p> :
