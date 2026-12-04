@@ -24,6 +24,7 @@ export default function ProfilePage() {
   const router = useRouter();
   const [userId,setUserId] = useState("");
   const [email,setEmail] = useState("");
+  const [activity,setActivity] = useState({saved:0,applied:0,successful:0});
   const [profile,setProfile] = useState<Profile>(emptyProfile);
   const [skillsText,setSkillsText] = useState("");
   const [interestsText,setInterestsText] = useState("");
@@ -40,6 +41,12 @@ export default function ProfilePage() {
       if (authError || !user) { router.replace("/login"); return; }
       if (!active) return;
       setUserId(user.id); setEmail(user.email ?? "");
+      const { data: activityRows } = await supabase.from("user_applications").select("status").eq("user_id",user.id);
+      if (active && activityRows) setActivity({
+        saved: activityRows.length,
+        applied: activityRows.filter(row=>row.status !== "saved").length,
+        successful: activityRows.filter(row=>row.status === "successful").length
+      });
       const { data, error: profileError } = await supabase.from("profiles").select("full_name,preferred_language,bio,city,state,country,education_level,skills,career_interests,website_url,linkedin_url,avatar_url,cover_url").eq("id",user.id).maybeSingle();
       if (!active) return;
       if (profileError) setError("Could not load your profile. Please refresh and try again.");
@@ -134,6 +141,17 @@ export default function ProfilePage() {
               <b style={{color:"#e6ca84",fontSize:18}}>{completion}%</b>
             </div>
           </div>
+        </section>
+
+        <section style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:10,marginBottom:18}}>
+          {[
+            {label:"Saved opportunities",value:activity.saved},
+            {label:"Applications tracked",value:activity.applied},
+            {label:"Successful outcomes",value:activity.successful}
+          ].map(item=><div key={item.label} style={{padding:"16px 12px",border:"1px solid rgba(217,181,109,.22)",borderRadius:15,background:"linear-gradient(145deg,#131d27,#0d141b)",minWidth:0}}>
+            <div style={{fontSize:"clamp(20px,4vw,28px)",fontWeight:900,color:"#e6ca84"}}>{item.value}</div>
+            <div style={{fontSize:11,color:"#aeb7bf",lineHeight:1.4,marginTop:4}}>{item.label}</div>
+          </div>)}
         </section>
 
         <form onSubmit={saveProfile} style={{display:"grid",gap:16}}>
