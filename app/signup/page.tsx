@@ -1,38 +1,25 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 export default function Signup() {
-  const router = useRouter();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
+  const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function continueWithGoogle() {
     setBusy(true);
     setMessage("");
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: { data: { full_name: name.trim() } },
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
     });
-    setBusy(false);
     if (error) {
-      setMessage(error.message);
-      return;
+      setMessage("Google sign-in could not start. Please try again.");
+      setBusy(false);
     }
-    if (data.session) {
-      router.push("/opportunities");
-      router.refresh();
-      return;
-    }
-    setMessage("Account created. Check your email for a confirmation link before logging in.");
   }
 
   return (
@@ -40,18 +27,19 @@ export default function Signup() {
       <a href="/" className="back"><ArrowLeft size={17}/> Back home</a>
       <section className="authCard">
         <div className="authMark">OB</div>
-        <span className="eyebrow">JOIN OPPORTUNITY BRIDGE</span>
-        <h1>Create your account</h1>
-        <p>Set up your personal account to access the platform.</p>
-        <form onSubmit={handleSubmit}>
-          <label>Full name<input autoComplete="name" required value={name} onChange={e=>setName(e.target.value)} placeholder="Your name"/></label>
-          <label>Email address<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
-          <label>Create password<input type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/></label>
-          {message && <p role="status" className="authMessage">{message}</p>}
-          <button className="goldBtn" type="submit" disabled={busy}>{busy ? "Creating account..." : "Create account"}</button>
-        </form>
-        <p className="authFoot">Already registered? <a href="/login">Log in</a></p>
-        <small><ShieldCheck size={13}/> We will never ask for your BVN, OTP or ATM PIN.</small>
+        <span className="eyebrow">OPPORTUNITY BRIDGE</span>
+        <h1>Continue securely</h1>
+        <p>Create an account or sign in using your Google account.</p>
+        <div className="warning-list" style={{textAlign:"left",margin:"20px 0"}}>
+          <p><b>IMPORTANT SAFETY WARNING</b></p>
+          <p>Never share your BVN, OTP, ATM PIN, card details or bank/email password with anyone.</p>
+          <p>Do not pay anyone who promises guaranteed jobs, grants or scholarships. Always verify offers through official sources.</p>
+          <p className="hausa-warning">Kada ka ba kowa BVN, OTP, PIN ko kalmar sirrin bankinka. Kada ka biya mutum don ya tabbatar maka da aiki ko tallafi. Ka tabbatar da kowace dama ta shafin hukuma.</p>
+        </div>
+        <label className="accept-line"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/> I have read and understood this warning.</label>
+        {message && <p role="alert" className="authMessage">{message}</p>}
+        <button className="goldBtn" type="button" disabled={!accepted || busy} onClick={continueWithGoogle}>{busy ? "Connecting to Google..." : "Continue with Google"}</button>
+        <p className="authFoot">One Google account gives you your personal Opportunity Bridge account.</p>
       </section>
     </main>
   );
