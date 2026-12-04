@@ -191,7 +191,68 @@ export default function Opportunities() {
 
   return (
     <main className="directory">
-      <div className="directoryTop" style={{alignItems:"center",flexWrap:"wrap"}}><div style={{minWidth:0,flex:"1 1 220px"}}><span className="eyebrow">OPPORTUNITY BRIDGE • YOUR ACCOUNT</span><h1 style={{fontSize:"clamp(26px,4vw,38px)",margin:"10px 0 0"}}>Your dashboard</h1></div><a href="/profile" aria-label="Open my profile" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:9,padding:"12px 18px",minHeight:46,borderRadius:12,border:"1px solid #d9b56d",background:"linear-gradient(135deg,rgba(217,181,109,.22),rgba(217,181,109,.08))",color:"#f1d69a",fontSize:13,fontWeight:800,whiteSpace:"nowrap"}}><span aria-hidden="true" style={{fontSize:18}}>◉</span> MY PROFILE <span aria-hidden="true">→</span></a></div><div style={{marginBottom:20}}><AuthProfile /></div>
+      <style>{`
+        @keyframes obGlobeSpin {from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+        @keyframes obOrbitPulse {0%,100%{opacity:.62}50%{opacity:1}}
+        .ob-globe-map{animation:obGlobeSpin 34s linear infinite;transform-origin:50% 50%}
+        .ob-country{position:absolute;padding:6px 9px;border:1px solid rgba(226,194,122,.35);border-radius:999px;background:rgba(7,13,19,.88);color:#f1d69a;font-size:10px;font-weight:800;letter-spacing:.02em;white-space:nowrap;box-shadow:0 5px 18px #0005;animation:obOrbitPulse 4s ease-in-out infinite}
+        .ob-country:nth-of-type(2n){animation-delay:1.3s}
+        @media(max-width:700px){.ob-hero{grid-template-columns:1fr!important}.ob-globe-stage{min-height:250px!important;order:2}.ob-hero-copy{order:1}.ob-country{font-size:9px;padding:5px 7px}}
+        @media(prefers-reduced-motion:reduce){.ob-globe-map,.ob-country{animation:none!important}}
+      `}</style>
+      <section className="ob-hero" style={{display:"grid",gridTemplateColumns:"minmax(0,1.05fr) minmax(280px,.95fr)",alignItems:"center",gap:12,margin:"4px 0 20px",padding:"22px 18px",border:"1px solid rgba(217,181,109,.3)",borderRadius:20,overflow:"hidden",background:"radial-gradient(ellipse at 78% 45%,rgba(54,105,122,.2),transparent 42%),linear-gradient(130deg,#14222d,#0a1118 72%)"}}>
+        <div className="ob-hero-copy" style={{minWidth:0}}>
+          <span className="eyebrow">OPPORTUNITY BRIDGE • GLOBAL ACCESS</span>
+          <h1 style={{fontSize:"clamp(27px,4vw,40px)",lineHeight:1.12,margin:"12px 0 9px"}}>Your next opportunity can start <span style={{color:"#e4c47d"}}>anywhere.</span></h1>
+          <p style={{color:"#bdc7ce",fontSize:13,lineHeight:1.75,maxWidth:490,margin:"0 0 17px"}}>Explore genuine opportunities from Nigeria, Africa and around the world — all in one place.</p>
+          <a href="/profile" aria-label="Open my profile" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:9,padding:"12px 17px",minHeight:45,borderRadius:11,border:"1px solid #d9b56d",background:"linear-gradient(135deg,rgba(217,181,109,.23),rgba(217,181,109,.08))",color:"#f1d69a",fontSize:12,fontWeight:900,whiteSpace:"nowrap"}}>◉ MY PROFILE <span aria-hidden="true">→</span></a>
+        </div>
+        <div className="ob-globe-stage" aria-label="Animated globe showing countries around the world" style={{position:"relative",height:270,minWidth:0,display:"grid",placeItems:"center"}}>
+          <div style={{position:"absolute",width:220,height:220,border:"1px solid rgba(224,190,113,.28)",borderRadius:"50%",transform:"rotate(-24deg) scaleY(.42)"}}/>
+          <div style={{position:"absolute",width:248,height:248,border:"1px solid rgba(224,190,113,.16)",borderRadius:"50%",transform:"rotate(48deg) scaleY(.42)"}}/>
+          <div style={{width:178,height:178,borderRadius:"50%",overflow:"hidden",position:"relative",background:"radial-gradient(circle at 34% 28%,#83b7c0 0%,#2c6577 28%,#123747 65%,#081923 100%)",border:"1px solid rgba(224,190,113,.7)",boxShadow:"0 0 45px rgba(60,143,164,.25),inset -18px -12px 35px rgba(0,0,0,.55),inset 10px 8px 24px rgba(255,255,255,.13)"}}>
+            <svg viewBox="0 0 180 180" width="100%" height="100%" style={{position:"absolute",inset:0}}>
+              <defs><clipPath id="obGlobeClip"><circle cx="90" cy="90" r="88"/></clipPath><linearGradient id="obOcean" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#5a9aaa"/><stop offset="1" stopColor="#092b3b"/></linearGradient></defs>
+              <circle cx="90" cy="90" r="88" fill="url(#obOcean)"/>
+              <g className="ob-globe-map" clipPath="url(#obGlobeClip)" fill="#d2c18b" stroke="#f1dca7" strokeWidth=".8">
+                <path d="M18 40l13-12 17-4 9 8 17 2 7 10-8 8-2 13-13 7-5 15-10 3-6-13-13-6-8-15z"/>
+                <path d="M57 91l13 4 10 14-3 16-9 19-8 13-7-9 2-16-8-14 3-16z"/>
+                <path d="M91 37l13-8 17 3 7 9 17 2 10 12-6 9-13-2-9 9-13-5-10 7-9-9-12-4-4-12z"/>
+                <path d="M103 81l13-5 14 8 7 18-8 18-8 18-12-7-7-20-9-12z"/>
+                <path d="M143 132l12-5 10 8-3 12-13 4-8-8z"/>
+                <path d="M22 112l10-5 8 8-3 8-12 1z"/>
+                <path d="M72 20l8-5 7 5-4 8-8 1z"/>
+              </g>
+              <circle cx="90" cy="90" r="87" fill="none" stroke="rgba(240,218,165,.5)"/>
+              <ellipse cx="90" cy="90" rx="87" ry="34" fill="none" stroke="rgba(230,218,180,.2)"/>
+              <path d="M90 3C56 35 56 145 90 177M90 3c34 32 34 142 0 174" fill="none" stroke="rgba(230,218,180,.22)" strokeWidth="1"/>
+            </svg>
+            <div style={{position:"absolute",inset:0,background:"linear-gradient(90deg,transparent 45%,rgba(2,10,17,.55))",pointerEvents:"none"}}/>
+          </div>
+          <span className="ob-country" style={{top:"7%",left:"7%"}}>🇳🇬 Nigeria</span>
+          <span className="ob-country" style={{top:"3%",right:"4%"}}>🇬🇧 UK</span>
+          <span className="ob-country" style={{top:"37%",right:"0%"}}>🇺🇸 USA</span>
+          <span className="ob-country" style={{bottom:"9%",right:"5%"}}>🇨🇦 Canada</span>
+          <span className="ob-country" style={{bottom:"2%",left:"30%"}}>🇿🇦 South Africa</span>
+          <span className="ob-country" style={{bottom:"23%",left:"0%"}}>🇦🇪 UAE</span>
+          <span className="ob-country" style={{top:"38%",left:"0%"}}>🇬🇭 Ghana</span>
+          <span className="ob-country" style={{top:"18%",right:"1%"}}>🇩🇪 Germany</span>
+        </div>
+      </section>
+      <div className="directoryTop" style={{alignItems:"center",flexWrap:"wrap",marginBottom:12}}><div style={{minWidth:0,flex:"1 1 220px"}}><span className="eyebrow">YOUR ACCOUNT</span><h2 style={{fontSize:19,margin:"6px 0 0"}}>Account overview</h2></div></div>
+      <div style={{marginBottom:20}}><AuthProfile /></div>
+      <section role="note" aria-label="Important safety warning" style={{margin:"0 0 25px",padding:"17px 16px",border:"1px solid rgba(240,177,92,.55)",borderLeft:"4px solid #e6b65f",borderRadius:15,background:"linear-gradient(115deg,rgba(86,54,20,.27),rgba(16,22,28,.96))"}}>
+        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:9}}><span style={{width:34,height:34,display:"grid",placeItems:"center",borderRadius:10,background:"rgba(230,182,95,.15)",fontSize:19}}>⚠️</span><div><span style={{fontSize:10,fontWeight:900,letterSpacing:".14em",color:"#f0c879"}}>IMPORTANT USER SAFETY ALERT</span><h2 style={{fontSize:18,margin:"3px 0",color:"#fff0cf"}}>Protect yourself from scams</h2></div></div>
+        <ul style={{margin:"0 0 10px",paddingLeft:19,color:"#e4d8c2",fontSize:12,lineHeight:1.8}}>
+          <li><b style={{color:"#f3d28f"}}>Never share</b> your BVN, OTP, ATM PIN, passwords or card details with anyone claiming they can secure an opportunity for you.</li>
+          <li><b style={{color:"#f3d28f"}}>Never pay</b> a person for a guaranteed job, scholarship, grant or selection. Check fees only on the provider’s official website.</li>
+          <li>Apply through the official source, confirm the deadline and eligibility, and be careful with WhatsApp-only offers or suspicious links.</li>
+          <li>OPPORTUNITY BRIDGE is an information directory, not a government agency or grant provider. We cannot guarantee acceptance, employment or funding.</li>
+        </ul>
+        <div style={{borderTop:"1px solid rgba(240,177,92,.2)",paddingTop:10,color:"#f0d9ae",fontSize:12,lineHeight:1.8}}>
+          <b>GARGADI A HAUSA:</b> Kada ka ba kowa BVN, OTP, PIN, password ko bayanan katin banki. Kada ka biya mutum kuɗi don ya tabbatar maka da aiki, tallafi ko scholarship. Ka duba shafin hukuma kafin ka nemi dama. OPPORTUNITY BRIDGE kundin bayanai ne kawai; ba hukumar gwamnati ba ce kuma ba ta bada tabbacin samun aiki ko kuɗi.
+        </div>
+      </section>
       <section style={{margin:"20px 0 26px",padding:18,border:"1px solid rgba(217,181,109,.38)",borderRadius:16,background:"linear-gradient(145deg,rgba(20,29,38,.96),rgba(10,16,22,.96))"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:6}}><ClipboardList size={23} color="#d9b56d"/><div><span className="eyebrow">PERSONAL TRACKER</span><h2 style={{fontSize:22,margin:"3px 0"}}>My Applications</h2></div></div>
         <p style={{fontSize:13,color:"#a6b0ba",lineHeight:1.6,margin:"5px 0 14px"}}>Ajiye damar da kake so, sannan ka sabunta matsayin neman aikinka. Saved opportunities ɗinka na nan a account ɗinka.</p>
