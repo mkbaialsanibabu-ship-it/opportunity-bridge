@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Search, Globe2, ShieldCheck, ExternalLink, GraduationCap, BriefcaseBusiness, HandCoins, BookOpenCheck, Sparkles } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import AuthProfile from "@/app/components/AuthProfile";
@@ -26,6 +27,8 @@ const icons: Record<string, typeof GraduationCap> = {
 };
 
 export default function Opportunities() {
+  const router = useRouter();
+  const [authChecking, setAuthChecking] = useState(true);
   const [rows, setRows] = useState<Opportunity[]>([]);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
@@ -58,7 +61,7 @@ export default function Opportunities() {
 
   return (
     <main className="directory">
-      <div className="directoryTop"><a href="/" className="back"><ArrowLeft size={17}/> Back home</a><AuthProfile /></div>
+      <div className="directoryTop"><div><span className="eyebrow">OPPORTUNITY BRIDGE • YOUR ACCOUNT</span><h1 style={{fontSize:"clamp(26px,4vw,38px)",margin:"10px 0 0"}}>Your dashboard</h1></div><AuthProfile /></div>
       <span className="eyebrow">OPPORTUNITY BRIDGE DIRECTORY</span>
       <h1>Explore opportunities</h1>
       <p>Discover verified scholarships, grants, jobs, free training and business support from official sources.</p>
