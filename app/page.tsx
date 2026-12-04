@@ -1,74 +1,83 @@
 "use client";
 
-import { useState } from "react";
-import AuthProfile from "@/app/components/AuthProfile";
-import { ArrowRight, BadgeCheck, BriefcaseBusiness, GraduationCap, HandCoins, Menu, ShieldAlert, Sparkles, Globe2, BookOpenCheck, Users, Search, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, ShieldAlert, Globe2 } from "lucide-react";
+import { supabase } from "@/lib/supabase";
 
-const categories = [
-  { icon: GraduationCap, title: "Scholarships", desc: "Education funding and study opportunities", count: "Education" },
-  { icon: HandCoins, title: "Grants & Funding", desc: "Business grants and financial support", count: "Funding" },
-  { icon: BriefcaseBusiness, title: "Jobs & Careers", desc: "Employment and career opportunities", count: "Careers" },
-  { icon: BookOpenCheck, title: "Free Training", desc: "Skills, courses and professional training", count: "Learning" },
-];
+const AUTH_CALLBACK_URL = "https://opportunity-bridge-official.vercel.app/auth/callback";
 
 export default function Home() {
-  const [warningOpen, setWarningOpen] = useState(true);
+  const router = useRouter();
   const [warningAccepted, setWarningAccepted] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [signAccepted, setSignAccepted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      if (data.session) router.replace("/opportunities");
+      else setChecking(false);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) router.replace("/opportunities");
+    });
+    return () => { active = false; listener.subscription.unsubscribe(); };
+  }, [router]);
+
+  async function continueWithGoogle() {
+    setBusy(true);
+    setMessage("");
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: AUTH_CALLBACK_URL },
+    });
+    if (error) {
+      setMessage("Google sign-in could not start. Please try again.");
+      setBusy(false);
+    }
+  }
+
+  if (checking) return <main className="authPage"><section className="authCard"><div className="authMark">OB</div><h1>Opportunity Bridge</h1><p>Checking your secure account...</p></section></main>;
+
+  if (!warningAccepted) return (
+    <main className="authPage">
+      <section className="authCard warningGate">
+        <div className="authMark"><ShieldAlert size={30}/></div>
+        <span className="eyebrow">OPPORTUNITY BRIDGE • SAFETY FIRST</span>
+        <h1>Read this warning before entering</h1>
+        <p>Opportunity Bridge is an information platform. It is not a government agency, employer, scholarship board or grant provider.</p>
+        <div className="warning-list">
+          <p><b>NEVER share your BVN, OTP, ATM PIN, card PIN, bank password or email password.</b></p>
+          <p>Never pay anyone who promises guaranteed jobs, grants, scholarships or selection. Verify every opportunity through the official organisation.</p>
+          <p>Listings may change or close. We do not guarantee employment, funding, admission or approval.</p>
+          <p className="hausa-warning"><b>GARGADI:</b> Kada ka ba kowa BVN, OTP, PIN ko kalmar sirrin bankinka ko email. Kada ka biya mutum don ya tabbatar maka da aiki ko tallafi. Ka tabbatar da kowace dama a shafin hukuma. Ba mu da tabbacin samun aiki ko kuɗin tallafi.</p>
+        </div>
+        <label className="accept-line"><input type="checkbox" checked={warningAccepted} onChange={e=>setWarningAccepted(e.target.checked)}/> Na karanta kuma na fahimci wannan gargadi / I understand.</label>
+        <button className="goldBtn" disabled={!warningAccepted} onClick={()=>setWarningAccepted(true)}>Na fahimta — ci gaba <ArrowRight size={17}/></button>
+      </section>
+    </main>
+  );
 
   return (
-    <main className="min-h-screen overflow-hidden">
-      <header className="nav-wrap">
-        <nav className="nav container">
-          <a className="brand" href="#"><span className="brand-mark"><Globe2 size={22}/></span><span>OPPORTUNITY<span className="gold"> BRIDGE</span><small>CONNECTING PEOPLE TO POSSIBILITIES</small></span></a>
-          <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
-          <div className={`nav-links ${menuOpen ? "show" : ""}`}>
-            <a href="#opportunities" onClick={() => setMenuOpen(false)}>Opportunities</a>
-            <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a>
-            <a href="#safety" onClick={() => setMenuOpen(false)}>Safety</a>
-            <a className="nav-login" href="/login">Log in <ArrowRight size={15}/></a>
-          </div>
-          <AuthProfile />
-        </nav>
-      </header>
-
-      <section className="hero container">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="pulse"/> YOUR NEXT CHAPTER STARTS HERE</div>
-          <h1>Find the opportunity.<br/><span>Build your future.</span></h1>
-          <p className="hero-text">A smarter way to discover scholarships, grants, jobs, free training and support opportunities — gathered in one place.</p>
-          <div className="hero-actions"><a className="primary-btn" href="/opportunities">Explore opportunities <ArrowRight size={18}/></a><a className="text-btn" href="#how-it-works">See how it works <span>↗</span></a></div>
-          <div className="trust-row"><span><BadgeCheck size={17}/> Review-focused listings</span><span><ShieldAlert size={17}/> Safety-first platform</span></div>
+    <main className="authPage">
+      <section className="authCard">
+        <div className="authMark"><Globe2 size={28}/></div>
+        <span className="eyebrow">OPPORTUNITY BRIDGE</span>
+        <h1>Sign in to your account</h1>
+        <p>Shiga da Google domin bude account naka. Bayan shiga za a kai ka kai tsaye dashboard ɗinka.</p>
+        <div className="warning-list">
+          <p><b>Safety reminder:</b> Never share your BVN, OTP, PIN or passwords with anyone.</p>
+          <p className="hausa-warning">Kada ka ba kowa BVN, OTP, PIN ko kalmar sirri.</p>
         </div>
-        <div className="hero-art" aria-label="Opportunity network illustration">
-          <div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orbit orbit-three"/>
-          <div className="globe"><Globe2 size={112} strokeWidth={0.8}/></div>
-          <div className="float-card card-top"><span className="mini-icon"><GraduationCap size={18}/></span><span><b>Learn more</b><small>Scholarship pathways</small></span></div>
-          <div className="float-card card-bottom"><span className="mini-icon green"><BriefcaseBusiness size={18}/></span><span><b>Move forward</b><small>Career opportunities</small></span></div>
-          <div className="spark spark-a">✦</div><div className="spark spark-b">✧</div>
-        </div>
+        <label className="accept-line"><input type="checkbox" checked={signAccepted} onChange={e=>setSignAccepted(e.target.checked)}/> I agree to use the platform safely.</label>
+        {message && <p role="alert" className="authMessage">{message}</p>}
+        <button className="goldBtn" type="button" disabled={!signAccepted || busy} onClick={continueWithGoogle}>{busy ? "Connecting to Google..." : "Continue with Google"}</button>
+        <p className="authFoot">Google account ɗaya zai baka damar shiga account naka a duk lokacin da ka dawo.</p>
       </section>
-
-      <section className="stats container">
-        <div><strong>01</strong><span>Discover opportunities</span></div><div><strong>02</strong><span>Check eligibility</span></div><div><strong>03</strong><span>Apply through official sources</span></div>
-      </section>
-
-      <section id="opportunities" className="section container">
-        <div className="section-heading"><div><div className="eyebrow">EXPLORE YOUR OPTIONS</div><h2>Opportunities for <span>every ambition.</span></h2></div><p>Find a path that matches your goals, skills and circumstances.</p></div>
-        <div className="category-grid">{categories.map(({icon: Icon,title,desc,count}) => <article className="category-card" key={title}><div className="category-icon"><Icon size={24}/></div><span className="category-label">{count}</span><h3>{title}</h3><p>{desc}</p><a href="/opportunities" aria-label={`Explore ${title}`}><ArrowRight size={18}/></a></article>)}</div>
-      </section>
-
-      <section id="how-it-works" className="match-section">
-        <div className="container match-inner"><div className="match-icon"><Sparkles size={30}/></div><div><div className="eyebrow">A SMARTER WAY TO SEARCH</div><h2>Meet your opportunity match.</h2><p>Tell us about your education, location and goals. The Smart Match assistant is designed to help surface relevant opportunities — nearby and beyond.</p></div><a className="outline-btn" href="/opportunities">Discover Smart Match <ArrowRight size={17}/></a></div>
-      </section>
-
-      <section id="safety" className="safety-section container"><div className="safety-symbol"><ShieldAlert size={28}/></div><div><div className="eyebrow">YOUR SAFETY MATTERS</div><h2>Stay alert. Apply safely.</h2><p>Opportunity Bridge aims to direct users to official application sources. Always verify the organisation and website before sharing information or making a payment.</p></div><div className="safety-points"><span><BadgeCheck size={16}/> Review before publishing</span><span><BadgeCheck size={16}/> Official links where available</span><span><BadgeCheck size={16}/> No requests for your OTP or password</span></div></section>
-
-      <section id="access" className="access-section"><div className="container access-card"><div className="eyebrow">TAKE THE NEXT STEP</div><h2>Your next opportunity is<br/><span>worth discovering.</span></h2><p>Explore the directory now. Create an account to prepare for personalised features. Secure sign-in and payment will be enabled only after setup is complete.</p><div className="access-actions"><a className="primary-btn" href="/signup">Create your account <ArrowRight size={18}/></a><a className="text-btn" href="/login">Already registered? Log in</a><span className="secure-note"><ShieldAlert size={15}/> Never share OTP, BVN or passwords</span></div></div></section>
-
-      <footer className="footer"><div className="container footer-inner"><a className="brand" href="#"><span className="brand-mark"><Globe2 size={20}/></span><span>OPPORTUNITY<span className="gold"> BRIDGE</span><small>CONNECTING PEOPLE TO POSSIBILITIES</small></span></a><p>Discover responsibly. Apply confidently.</p><small>© {new Date().getFullYear()} Opportunity Bridge. All rights reserved.</small></div></footer>
-
-      {warningOpen && <div className="modal-backdrop"><section className="warning-modal" role="dialog" aria-modal="true" aria-labelledby="warning-title"><div className="warning-top"><div className="warning-icon"><ShieldAlert size={26}/></div><span className="warning-tag">IMPORTANT SAFETY NOTICE</span></div><h2 id="warning-title">Please read before continuing</h2><p className="warning-lead">Opportunity Bridge is an information and discovery platform. It is not a government agency, scholarship board, employer or grant provider.</p><div className="warning-list"><p><b>Never share your BVN, OTP, ATM PIN, card PIN or account password</b> with anyone claiming to offer an opportunity.</p><p>Do not pay an individual to guarantee a scholarship, job, grant or selection. Verify every offer using the organisation’s official website.</p><p>Some listings may change or close. Always confirm deadlines and eligibility with the official provider before applying.</p><p>We do not guarantee acceptance, funding, employment or approval.</p></div><div className="warning-divider"/><h3>MUHIMMIN GARGADI</h3><p className="hausa-warning">Opportunity Bridge dandamali ne na neman bayanai, ba hukumar gwamnati ko mai bayar da tallafi kai tsaye ba. Kada ka ba kowa BVN, OTP, PIN ko kalmar sirrin bankinka. Kada ka biya mutum don ya tabbatar maka da aiki, tallafi ko scholarship. Ka tabbatar da kowace dama ta shafin hukuma. Ba mu da tabbacin za a karɓe ka ko a ba ka kuɗi.</p><label className="accept-line"><input type="checkbox" checked={warningAccepted} onChange={e=>setWarningAccepted(e.target.checked)}/> I have read and understood this safety notice.</label><button className="primary-btn warning-button" disabled={!warningAccepted} onClick={()=>setWarningOpen(false)}>I understand — continue <ArrowRight size={17}/></button></section></div>}
     </main>
   );
 }
