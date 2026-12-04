@@ -28,7 +28,7 @@ function AuthCallbackContent() {
     return () => { active = false; };
   }, [router, searchParams]);
 
-  return <main className="authPage"><section className="authCard"><div className="authMark">OB</div><h1>Secure sign-in</h1><p>{message}</p><a className="goldBtn" href="/login">Back to sign in</a></section></main>;
+  return <main className="authPage"><section className="authCard"><div className="authMark">OB</div><h1>Secure sign-in</h1><p>{message}</p><a className="goldBtn" href="/">Back to entry page</a></section></main>;
 }
 
 export default function AuthCallback() {
