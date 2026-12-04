@@ -4,6 +4,50 @@ import { createClient } from "@supabase/supabase-js";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
+const stateAliases: Record<string, string[]> = {
+  maiduguri: ["borno"], yola: ["adamawa"], bauchi: ["bauchi"], gombe: ["gombe"],
+  damaturu: ["yobe"], jalingo: ["taraba"], makurdi: ["benue"], lokoja: ["kogi"],
+  ilorin: ["kwara"], minna: ["niger"], laf ia: ["nasarawa"], jos: ["plateau"],
+  abuja: ["fct"], lagos: ["lagos"], ibadan: ["oyo"], abeokuta: ["ogun"],
+  akure: ["ondo"], osogbo: ["osun"], adoekiti: ["ekiti"], benincity: ["edo"],
+  asaba: ["delta"], yenagoa: ["bayelsa"], portHarcourt: ["rivers"], uyo: ["akwa ibom"],
+  calabar: ["cross river"], owerri: ["imo"], umuahia: ["abia"], awka: ["anambra"],
+  enugu: ["enugu"], abakaliki: ["ebonyi"], kano: ["kano"], kaduna: ["kaduna"],
+  katsina: ["katsina"], daura: ["katsina"], dutse: ["jigawa"], birninKebbi: ["kebbi"],
+  sokoto: ["sokoto"], gusau: ["zamfara"], maiduguri: ["borno"]
+};
+
+function rankOpportunity(item: any, message: string) {
+  const query = message.toLowerCase();
+  const text = [
+    item.title, item.category, item.country, item.location, item.region_scope,
+    item.description, item.eligibility, item.benefit, item.source_name
+  ].filter(Boolean).join(" ").toLowerCase();
+  let score = 0;
+
+  const terms = query.match(/[a-z0-9]{3,}/g) || [];
+  for (const term of terms) {
+    if (text.includes(term)) score += 3;
+  }
+
+  for (const [city, states] of Object.entries(stateAliases)) {
+    if (query.includes(city.toLowerCase()) && states.some(state => text.includes(state))) score += 24;
+  }
+
+  if (/nigeria|nigerian|state|maiduguri|borno|abuja|lagos|kano|kaduna|uyo|ibadan/.test(query) && /nigeria|nigerian/.test(text)) score += 12;
+  if (/africa|african/.test(query) && /africa|pan-african/.test(text)) score += 12;
+  if (/world|global|international|abroad/.test(query) && /global|worldwide|international/.test(text)) score += 12;
+
+  if (/training|train|skill|vocational|ict|computer|learn|apprentice|course/.test(query) && item.category === "training") score += 18;
+  if (/job|work|employment|vacancy|career|internship/.test(query) && item.category === "job") score += 12;
+  if (/scholarship|school|university|study|education/.test(query) && item.category === "scholarship") score += 16;
+  if (/grant|funding|business|startup/.test(query) && ["grant", "business_support"].includes(item.category)) score += 16;
+  if (/jss|school leaver|no degree|non graduate|no experience|beginner|youth|young/.test(query) && /15.?35|school|youth|beginner|student|intern|training|secondary|no formal/.test(text)) score += 10;
+  if (/free|no fee|fully funded/.test(query) && /free|funded|no fee/.test(text)) score += 5;
+
+  return score;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const apiKey = process.env.GROQ_API_KEY;
@@ -30,15 +74,24 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Write a question between 3 and 700 characters." }, { status: 400 });
     }
 
-    const { data: opportunities } = await supabase
+    const { data: opportunities, error: listingsError } = await supabase
       .from("opportunities")
-      .select("title,category,country,location,description,eligibility,benefit,source_name,source_url,application_url,deadline_at")
+      .select("title,category,country,location,description,eligibility,benefit,source_name,source_url,application_url,deadline_at,region_scope")
       .eq("status", "verified")
       .or("deadline_at.is.null,deadline_at.gte." + new Date().toISOString())
       .order("deadline_at", { ascending: true, nullsFirst: false })
-      .limit(40);
+      .limit(250);
 
-    const context = (opportunities || []).map((item, index) => ({
+    if (listingsError) {
+      console.error("Opportunity lookup error:", listingsError.message);
+    }
+
+    const ranked = (opportunities || [])
+      .map(item => ({ item, score: rankOpportunity(item, message) }))
+      .sort((a, b) => b.score - a.score || (a.item.deadline_at || "9999").localeCompare(b.item.deadline_at || "9999"))
+      .slice(0, 60);
+
+    const context = ranked.map(({ item }, index) => ({
       number: index + 1,
       ...item
     }));
