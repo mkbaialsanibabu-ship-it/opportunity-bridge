@@ -191,7 +191,7 @@ export default function Opportunities() {
 
   return (
     <main className="directory">
-      <div className="directoryTop"><div><span className="eyebrow">OPPORTUNITY BRIDGE • YOUR ACCOUNT</span><h1 style={{fontSize:"clamp(26px,4vw,38px)",margin:"10px 0 0"}}>Your dashboard</h1></div><AuthProfile /></div>
+      <div className="directoryTop" style={{alignItems:"center",flexWrap:"wrap"}}><div style={{minWidth:0,flex:"1 1 220px"}}><span className="eyebrow">OPPORTUNITY BRIDGE • YOUR ACCOUNT</span><h1 style={{fontSize:"clamp(26px,4vw,38px)",margin:"10px 0 0"}}>Your dashboard</h1></div><a href="/profile" aria-label="Open my profile" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:9,padding:"12px 18px",minHeight:46,borderRadius:12,border:"1px solid #d9b56d",background:"linear-gradient(135deg,rgba(217,181,109,.22),rgba(217,181,109,.08))",color:"#f1d69a",fontSize:13,fontWeight:800,whiteSpace:"nowrap"}}><span aria-hidden="true" style={{fontSize:18}}>◉</span> MY PROFILE <span aria-hidden="true">→</span></a></div><div style={{marginBottom:20}}><AuthProfile /></div>
       <section style={{margin:"20px 0 26px",padding:18,border:"1px solid rgba(217,181,109,.38)",borderRadius:16,background:"linear-gradient(145deg,rgba(20,29,38,.96),rgba(10,16,22,.96))"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:6}}><ClipboardList size={23} color="#d9b56d"/><div><span className="eyebrow">PERSONAL TRACKER</span><h2 style={{fontSize:22,margin:"3px 0"}}>My Applications</h2></div></div>
         <p style={{fontSize:13,color:"#a6b0ba",lineHeight:1.6,margin:"5px 0 14px"}}>Ajiye damar da kake so, sannan ka sabunta matsayin neman aikinka. Saved opportunities ɗinka na nan a account ɗinka.</p>
