@@ -14,7 +14,7 @@ const stateAliases: Record<string, string[]> = {
   calabar: ["cross river"], owerri: ["imo"], umuahia: ["abia"], awka: ["anambra"],
   enugu: ["enugu"], abakaliki: ["ebonyi"], kano: ["kano"], kaduna: ["kaduna"],
   katsina: ["katsina"], daura: ["katsina"], dutse: ["jigawa"], "birnin kebbi": ["kebbi"],
-  sokoto: ["sokoto"], gusau: ["zamfara"], maiduguri: ["borno"]
+  sokoto: ["sokoto"], gusau: ["zamfara"]
 };
 
 function rankOpportunity(item: any, message: string) {
