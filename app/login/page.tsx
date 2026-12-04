@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ShieldAlert } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+
+const AUTH_CALLBACK_URL = "https://opportunity-bridge-official.vercel.app/auth/callback";
 
 export default function Login() {
   const [accepted, setAccepted] = useState(false);
@@ -14,7 +16,7 @@ export default function Login() {
     setMessage("");
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: { redirectTo: AUTH_CALLBACK_URL },
     });
     if (error) {
       setMessage("Google sign-in could not start. Please try again.");
