@@ -19,16 +19,20 @@ alter table public.user_applications enable row level security;
 revoke all on table public.user_applications from anon, authenticated;
 grant select, insert, update, delete on table public.user_applications to authenticated;
 
+drop policy if exists "Users can view their own applications" on public.user_applications;
 create policy "Users can view their own applications"
   on public.user_applications for select to authenticated
   using ((select auth.uid()) = user_id);
+drop policy if exists "Users can add their own applications" on public.user_applications;
 create policy "Users can add their own applications"
   on public.user_applications for insert to authenticated
   with check ((select auth.uid()) = user_id);
+drop policy if exists "Users can update their own applications" on public.user_applications;
 create policy "Users can update their own applications"
   on public.user_applications for update to authenticated
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
+drop policy if exists "Users can delete their own applications" on public.user_applications;
 create policy "Users can delete their own applications"
   on public.user_applications for delete to authenticated
   using ((select auth.uid()) = user_id);
