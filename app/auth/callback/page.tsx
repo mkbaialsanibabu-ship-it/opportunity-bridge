@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
-export default function AuthCallback() {
+function AuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [message, setMessage] = useState("Completing secure Google sign-in...");
@@ -29,4 +29,12 @@ export default function AuthCallback() {
   }, [router, searchParams]);
 
   return <main className="authPage"><section className="authCard"><div className="authMark">OB</div><h1>Secure sign-in</h1><p>{message}</p><a className="goldBtn" href="/login">Back to sign in</a></section></main>;
+}
+
+export default function AuthCallback() {
+  return (
+    <Suspense fallback={<main className="authPage"><section className="authCard"><div className="authMark">OB</div><h1>Secure sign-in</h1><p>Loading secure sign-in...</p></section></main>}>
+      <AuthCallbackContent />
+    </Suspense>
+  );
 }
