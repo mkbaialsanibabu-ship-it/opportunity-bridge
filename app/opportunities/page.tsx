@@ -9,9 +9,10 @@ type Opportunity = {
   id: string; title: string; category: string; country: string | null;
   location: string | null; description: string; eligibility: string | null;
   benefit: string | null; source_name: string; application_url: string;
-  deadline_at: string | null;
+  deadline_at: string | null; region_scope: string | null;
 };
 
+const states = ["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
 const categories = [
   { value: "All", label: "All" },
   { value: "scholarship", label: "Scholarships" },
@@ -29,6 +30,7 @@ export default function Opportunities() {
   const [rows, setRows] = useState<Opportunity[]>([]);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
+  const [region, setRegion] = useState("All regions");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [question, setQuestion] = useState("");
@@ -43,7 +45,7 @@ export default function Opportunities() {
       if (!sessionData.session) { window.location.replace("/"); return; }
       const { data, error } = await supabase
         .from("opportunities")
-        .select("id,title,category,country,location,description,eligibility,benefit,source_name,application_url,deadline_at")
+        .select("id,title,category,country,location,description,eligibility,benefit,source_name,application_url,deadline_at,region_scope")
         .eq("status", "verified")
         .or("deadline_at.is.null,deadline_at.gte." + new Date().toISOString())
         .order("deadline_at", { ascending: true, nullsFirst: false });
@@ -79,10 +81,16 @@ export default function Opportunities() {
     }
   }
 
-  const filtered = useMemo(() => rows.filter(x =>
-    (cat === "All" || x.category === cat) &&
-    [x.title, x.category, x.country, x.location, x.description].join(" ").toLowerCase().includes(q.toLowerCase())
-  ), [rows, q, cat]);
+  const filtered = useMemo(() => rows.filter(x => {
+    const haystack = [x.title, x.category, x.country, x.location, x.region_scope, x.description].join(" ").toLowerCase();
+    const regionText = [x.country, x.location, x.region_scope].filter(Boolean).join(" ").toLowerCase();
+    const regionMatch = region === "All regions"
+      || (region === "Global" && /global|worldwide|international/.test(regionText))
+      || (region === "Africa" && /africa|pan-african/.test(regionText))
+      || (region === "Nigeria" && /nigeria/.test(regionText))
+      || (states.includes(region) && regionText.includes(region.toLowerCase()));
+    return regionMatch && (cat === "All" || x.category === cat) && haystack.includes(q.toLowerCase());
+  }), [rows, q, cat, region]);
 
   return (
     <main className="directory">
@@ -102,8 +110,9 @@ export default function Opportunities() {
 
       <span className="eyebrow">OPPORTUNITY BRIDGE DIRECTORY</span>
       <h1>Explore opportunities</h1>
-      <p>Discover verified scholarships, grants, jobs, free training and business support from official sources.</p>
+      <p>Discover verified scholarships, grants, jobs, free training and business support from official sources worldwide, across Africa and throughout Nigeria.</p>
       <div className="dirSearch"><Search/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search by title, category or region"/></div>
+      <div style={{margin:"12px 0"}}><select aria-label="Filter by country or Nigerian state" value={region} onChange={e=>setRegion(e.target.value)} style={{width:"100%",maxWidth:420,padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}><option>All regions</option><option>Global</option><option>Africa</option><option>Nigeria</option><optgroup label="Nigeria • 36 States and FCT">{states.map(s=><option key={s} value={s}>{s}</option>)}</optgroup></select></div>
       <div className="filters">{categories.map(x=><button className={cat===x.value?"active":""} onClick={()=>setCat(x.value)} key={x.value}>{x.label}</button>)}</div>
       {loading ? <p className="dirNote">Loading verified opportunities...</p> :
         error ? <p className="dirNote" role="alert">{error}</p> :
