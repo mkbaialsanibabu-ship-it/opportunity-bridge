@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import AuthProfile from "@/app/components/AuthProfile";
 import { ArrowRight, BadgeCheck, BriefcaseBusiness, GraduationCap, HandCoins, Menu, ShieldAlert, Sparkles, Globe2, BookOpenCheck, Users, Search, X } from "lucide-react";
 
 const categories = [
@@ -27,6 +28,7 @@ export default function Home() {
             <a href="#safety" onClick={() => setMenuOpen(false)}>Safety</a>
             <a className="nav-login" href="/login">Log in <ArrowRight size={15}/></a>
           </div>
+          <AuthProfile />
         </nav>
       </header>
 
