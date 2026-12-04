@@ -75,8 +75,8 @@ export default function LanguageSwitcher() {
   }
 
   return (
-    <div style={{position:"fixed",zIndex:10000,top:12,right:12,display:"flex",alignItems:"center",gap:7,padding:"7px 9px",border:"1px solid rgba(217,181,109,.55)",borderRadius:12,background:"rgba(8,13,18,.94)",boxShadow:"0 8px 26px rgba(0,0,0,.3)",color:"#f1d69a",backdropFilter:"blur(12px)"}}>
-      <Languages size={16}/>
+    <div style={{position:"sticky",top:0,zIndex:10000,width:"100%",display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,padding:"10px 14px",borderBottom:"1px solid rgba(217,181,109,.25)",background:"rgba(8,13,18,.98)",color:"#f1d69a"}}>
+      <span style={{fontSize:10,fontWeight:800,letterSpacing:".12em"}}>LANGUAGE</span><Languages size={16}/>
       <select aria-label="Choose website language" value={language} onChange={e=>changeLanguage(e.target.value)} style={{maxWidth:128,background:"transparent",color:"#f1d69a",border:0,outline:0,fontSize:12,fontWeight:800,padding:"3px 0",appearance:"none",cursor:"pointer"}}>
         {languageOptions.map(item=><option key={item.code} value={item.code} style={{background:"#101820",color:"#fff"}}>{item.label}</option>)}
       </select>
