@@ -7,13 +7,13 @@ export const maxDuration = 30;
 const stateAliases: Record<string, string[]> = {
   maiduguri: ["borno"], yola: ["adamawa"], bauchi: ["bauchi"], gombe: ["gombe"],
   damaturu: ["yobe"], jalingo: ["taraba"], makurdi: ["benue"], lokoja: ["kogi"],
-  ilorin: ["kwara"], minna: ["niger"], laf ia: ["nasarawa"], jos: ["plateau"],
+  ilorin: ["kwara"], minna: ["niger"], lafia: ["nasarawa"], jos: ["plateau"],
   abuja: ["fct"], lagos: ["lagos"], ibadan: ["oyo"], abeokuta: ["ogun"],
   akure: ["ondo"], osogbo: ["osun"], adoekiti: ["ekiti"], benincity: ["edo"],
-  asaba: ["delta"], yenagoa: ["bayelsa"], portHarcourt: ["rivers"], uyo: ["akwa ibom"],
+  asaba: ["delta"], yenagoa: ["bayelsa"], "port harcourt": ["rivers"], uyo: ["akwa ibom"],
   calabar: ["cross river"], owerri: ["imo"], umuahia: ["abia"], awka: ["anambra"],
   enugu: ["enugu"], abakaliki: ["ebonyi"], kano: ["kano"], kaduna: ["kaduna"],
-  katsina: ["katsina"], daura: ["katsina"], dutse: ["jigawa"], birninKebbi: ["kebbi"],
+  katsina: ["katsina"], daura: ["katsina"], dutse: ["jigawa"], "birnin kebbi": ["kebbi"],
   sokoto: ["sokoto"], gusau: ["zamfara"], maiduguri: ["borno"]
 };
 
