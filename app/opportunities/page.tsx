@@ -245,6 +245,10 @@ export default function Opportunities() {
       </section>
       <div className="directoryTop" style={{alignItems:"center",flexWrap:"wrap",marginBottom:12}}><div style={{minWidth:0,flex:"1 1 220px"}}><span className="eyebrow">YOUR ACCOUNT</span><h2 style={{fontSize:19,margin:"6px 0 0"}}>Account overview</h2></div></div>
       <div style={{marginBottom:20}}><AuthProfile /></div>
+      <section style={{margin:"0 0 22px",padding:"15px 17px",border:"1px solid rgba(217,181,109,.38)",borderRadius:14,background:"linear-gradient(110deg,rgba(90,67,31,.25),rgba(15,22,29,.95))",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
+        <div><span className="eyebrow">OPTIONAL MEMBER TOOLS</span><b style={{display:"block",marginTop:4,fontSize:15}}>Get more support with Premium or Pro</b><small style={{color:"#aeb8c0"}}>Opportunity listings and official application links remain free.</small></div>
+        <a href="/pricing" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"11px 16px",borderRadius:9,background:"linear-gradient(135deg,#e8cd8a,#bd9141)",color:"#17130b",fontWeight:900,fontSize:12,textDecoration:"none",whiteSpace:"nowrap"}}>View membership plans →</a>
+      </section>
       <section role="note" aria-label="Important safety warning" style={{margin:"0 0 25px",padding:"17px 16px",border:"1px solid rgba(240,177,92,.55)",borderLeft:"4px solid #e6b65f",borderRadius:15,background:"linear-gradient(115deg,rgba(86,54,20,.27),rgba(16,22,28,.96))"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:9}}><span style={{width:34,height:34,display:"grid",placeItems:"center",borderRadius:10,background:"rgba(230,182,95,.15)",fontSize:19}}>⚠️</span><div><span style={{fontSize:10,fontWeight:900,letterSpacing:".14em",color:"#f0c879"}}>IMPORTANT USER SAFETY ALERT</span><h2 style={{fontSize:18,margin:"3px 0",color:"#fff0cf"}}>Protect yourself from scams</h2></div></div>
         <ul style={{margin:"0 0 10px",paddingLeft:19,color:"#e4d8c2",fontSize:12,lineHeight:1.8}}>
