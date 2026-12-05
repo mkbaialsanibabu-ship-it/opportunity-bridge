@@ -17,12 +17,13 @@ export default function PricingPage(){
  const [error,setError]=useState("");
  const [membership,setMembership]=useState<any>(null);
  const [signedIn,setSignedIn]=useState(false);
- useEffect(()=>{let active=true;(async()=>{const {data}=await supabase.auth.getUser();if(!active)return;setSignedIn(!!data.user);if(data.user){const {data:row}=await supabase.from("memberships").select("plan,status,expires_at").eq("user_id",data.user.id).maybeSingle();if(active)setMembership(row);}})();return()=>{active=false};},[]);
+ const [checkingAuth,setCheckingAuth]=useState(true);
+ useEffect(()=>{let active=true;(async()=>{const {data}=await supabase.auth.getUser();if(!active)return;setSignedIn(!!data.user);if(data.user){const {data:row}=await supabase.from("memberships").select("plan,status,expires_at").eq("user_id",data.user.id).maybeSingle();if(active)setMembership(row);}if(active)setCheckingAuth(false);})().catch(()=>{if(active){setCheckingAuth(false);setError("Could not check your sign-in session. Refresh this page and sign in again.");}});return()=>{active=false};},[]);
  async function checkout(plan:Plan){
   setBusy(plan);setError("");
   try{
    const {data}=await supabase.auth.getSession(),token=data.session?.access_token;
-   if(!token){window.location.href="/";return;}
+   if(!token){setError("Your sign-in session has expired. Please sign in again, then return to Pricing.");setBusy(null);return;}
    const response=await fetch("/api/payments/checkout",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({plan,billingCycle:cycle})});
    const result=await response.json();
    if(!response.ok||!result.checkoutUrl)throw new Error(result.error||"Could not start checkout.");
@@ -57,10 +58,10 @@ export default function PricingPage(){
      <div style={{fontSize:32,fontWeight:900,marginBottom:8}}>{money(p[cycle])}<small style={{fontSize:12,color:"#aeb8c0"}}> / {cycle==="monthly"?"month":"year"}</small></div>
      <p style={{color:"#aeb8c0",fontSize:13,minHeight:42}}>{p.description}</p>
      {p.features.map(x=><p key={x} style={{fontSize:13,display:"flex",gap:9,alignItems:"center"}}><Check size={16} color="#e5c77f"/>{x}</p>)}
-     <button onClick={()=>checkout(p.id)} disabled={!signedIn||!!busy} style={{width:"100%",marginTop:18,padding:13,border:0,borderRadius:10,background:"linear-gradient(135deg,#e8cd8a,#bd9141)",color:"#17130b",fontWeight:900,cursor:"pointer",opacity:busy?0.7:1}}>{busy===p.id?<><LoaderCircle size={15}/> Starting secure checkout...</>:"Choose "+p.name}</button>
+     <button type="button" onClick={()=>checkout(p.id)} disabled={checkingAuth||!signedIn||!!busy} style={{width:"100%",marginTop:18,padding:13,border:0,borderRadius:10,background:"linear-gradient(135deg,#e8cd8a,#bd9141)",color:"#17130b",fontWeight:900,cursor:"pointer",opacity:busy?0.7:1}}>{busy===p.id?<><LoaderCircle size={15}/> Starting secure checkout...</>:checkingAuth?"Checking account...":!signedIn?"Sign in to continue":"Choose "+p.name}</button>
     </section>)}
    </div>
-   {!signedIn&&<p style={{textAlign:"center",color:"#e8c77e",fontSize:12,marginTop:18}}>Sign in to purchase a membership. <Link href="/" style={{color:"#e8c77e"}}>Sign in here</Link>.</p>}
+   {!signedIn&&!checkingAuth&&<p style={{textAlign:"center",color:"#e8c77e",fontSize:12,marginTop:18}}>Sign in to purchase a membership. <Link href="/" style={{color:"#e8c77e"}}>Sign in here</Link>, then return to Pricing.</p>}
    {error&&<p role="alert" style={{textAlign:"center",color:"#ffaaaa",fontSize:13,marginTop:15}}>{error}</p>}
    <div style={{maxWidth:820,margin:"26px auto 0",padding:16,border:"1px solid rgba(217,181,109,.22)",borderRadius:14,background:"rgba(255,255,255,.025)"}}>
     <div style={{display:"flex",gap:9,alignItems:"center",color:"#e6c77e",fontWeight:900,fontSize:13}}><ShieldCheck size={18}/> Fair access and safe payments</div>
