@@ -59,12 +59,21 @@ export default function Opportunities() {
   const [storyText, setStoryText] = useState("");
   const [storyMessage, setStoryMessage] = useState("");
   const [storyLoading, setStoryLoading] = useState(false);
+  const [educationLevel, setEducationLevel] = useState("");
+  const [town, setTown] = useState("");
+  const [country, setCountry] = useState("");
+  const [desiredWork, setDesiredWork] = useState("");
+  const [membershipActive, setMembershipActive] = useState(false);
+  const [membershipPlan, setMembershipPlan] = useState("");
 
   useEffect(() => {
     let active = true;
     async function load() {
       const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData.session) { window.location.replace("/"); return; }
+      const { data: membershipData } = await supabase.from("memberships").select("plan,status,expires_at").eq("user_id", sessionData.session.user.id).maybeSingle();
+      const membershipIsActive = membershipData?.status === "active" && !!membershipData?.expires_at && new Date(membershipData.expires_at).getTime() > Date.now() && ["premium","pro"].includes(membershipData.plan);
+      if (active) { setMembershipActive(membershipIsActive); setMembershipPlan(membershipIsActive ? String(membershipData.plan).toUpperCase() : ""); }
       const { data: applicationData } = await supabase.from("user_applications").select("id,opportunity_id,status,applied_at,notes,updated_at,opportunities(title,category,application_url,deadline_at)").eq("user_id", sessionData.session.user.id).order("updated_at", { ascending: false });
       if (active) setApplications((applicationData ?? []) as unknown as Application[]);
       const { data: storyData } = await supabase.from("success_stories").select("id,display_name,story,outcome,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(6);
@@ -86,7 +95,20 @@ export default function Opportunities() {
 
   async function askAssistant(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!question.trim() || aiLoading) return;
+    if (!educationLevel.trim() || !town.trim() || !country.trim() || !desiredWork.trim()) {
+      setAiError("Please complete your education level, town, country and the type of work or opportunity you want.");
+      return;
+    }
+    if (!membershipActive) { window.location.assign("/pricing"); return; }
+    if (aiLoading) return;
+    const matchingRequest = [
+      "Please find opportunities matched to this person's profile:",
+      "Education level: " + educationLevel.trim(),
+      "Town / city / state: " + town.trim(),
+      "Country: " + country.trim(),
+      "Desired work or opportunity: " + desiredWork.trim(),
+      question.trim() ? "Additional details: " + question.trim() : ""
+    ].filter(Boolean).join("\n");
     setAiLoading(true); setAiError(""); setAnswer("");
     try {
       const { data } = await supabase.auth.getSession();
@@ -95,7 +117,7 @@ export default function Opportunities() {
       const response = await fetch("/api/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ message: question.trim() })
+        body: JSON.stringify({ message: matchingRequest })
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "AI request failed.");
@@ -314,15 +336,38 @@ export default function Opportunities() {
       </section>
 
       <section style={{margin:"22px 0",padding:"20px",border:"1px solid rgba(212,175,55,.45)",borderRadius:18,background:"rgba(12,12,12,.72)"}}>
-        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}><Bot size={24}/><div><span className="eyebrow">GROQ AI • LIVE WEB SEARCH</span><h2 style={{margin:"3px 0",fontSize:22}}>Ask the AI assistant</h2></div></div>
-        <p style={{margin:"0 0 14px",lineHeight:1.6}}>Ask about jobs, grants, scholarships or free training. The AI can search current official websites worldwide, across Africa and in Nigeria. Hausa or English is welcome.</p>
-        <form onSubmit={askAssistant} style={{display:"grid",gap:10}}>
-          <textarea value={question} onChange={e=>setQuestion(e.target.value)} maxLength={700} rows={3} placeholder="Example: Find free skills training and jobs for JSS3 school leavers in Borno and other Nigerian states." style={{width:"100%",padding:13,borderRadius:12,border:"1px solid #806b36",background:"#171717",color:"white",resize:"vertical"}} />
-          <button type="submit" disabled={aiLoading || question.trim().length<3} className="goldBtn" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>{aiLoading ? <><LoaderCircle size={17} className="spin"/> Searching official websites...</> : <><Send size={16}/> Ask AI</>}</button>
-        </form>
+        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}><Bot size={24} color="#e8c75a"/><div><span className="eyebrow">PREMIUM AI MATCHING</span><h2 style={{margin:"3px 0",fontSize:22}}>Find opportunities made for you</h2></div></div>
+        <p style={{margin:"0 0 14px",lineHeight:1.6}}>Tell our AI your education level, location, country and the work you want. It will look for relevant jobs, grants, scholarships and training, including suitable options beyond your town.</p>
+        {!membershipActive ? <div style={{padding:16,borderRadius:13,border:"1px solid rgba(217,181,109,.35)",background:"rgba(217,181,109,.07)"}}>
+          <b style={{display:"block",fontSize:15,color:"#f1d69a"}}>🔒 Premium feature — membership required</b>
+          <p style={{fontSize:13,color:"#c5cbd0",lineHeight:1.65}}>Subscribe to Premium or Pro to unlock personalised AI opportunity matching. You can still browse the directory and use official application links for free.</p>
+          <a href="/pricing" style={{display:"inline-flex",padding:"11px 16px",borderRadius:9,background:"linear-gradient(135deg,#e8cd8a,#bd9141)",color:"#17130b",fontWeight:900,textDecoration:"none"}}>View Premium & Pro plans →</a>
+        </div> : <>
+          <p style={{fontSize:11,color:"#9de0b6",fontWeight:800,margin:"0 0 12px"}}>{membershipPlan} MEMBERSHIP ACTIVE</p>
+          <form onSubmit={askAssistant} style={{display:"grid",gap:10}}>
+            <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>EDUCATION LEVEL
+              <select required value={educationLevel} onChange={e=>setEducationLevel(e.target.value)} style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}>
+                <option value="">Choose education level</option><option>Primary school</option><option>JSS / Junior secondary</option><option>SSCE / Senior secondary</option><option>OND / NCE</option><option>HND</option><option>Bachelor's degree</option><option>Master's degree</option><option>PhD</option><option>Vocational / Trade qualification</option><option>No formal education</option><option>Currently a student</option>
+              </select>
+            </label>
+            <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>TOWN / CITY / STATE
+              <input required maxLength={100} value={town} onChange={e=>setTown(e.target.value)} placeholder="e.g. Maiduguri, Borno" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+            </label>
+            <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>COUNTRY
+              <input required maxLength={80} value={country} onChange={e=>setCountry(e.target.value)} placeholder="e.g. Nigeria" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+            </label>
+            <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>WHAT WORK OR OPPORTUNITY ARE YOU LOOKING FOR?
+              <input required maxLength={180} value={desiredWork} onChange={e=>setDesiredWork(e.target.value)} placeholder="e.g. mechanic training, driving job, scholarship, business grant" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+            </label>
+            <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>ANY OTHER DETAILS? (OPTIONAL)
+              <textarea value={question} onChange={e=>setQuestion(e.target.value)} maxLength={350} rows={2} placeholder="e.g. I prefer free training or opportunities that accept school leavers." style={{width:"100%",padding:13,borderRadius:12,border:"1px solid #806b36",background:"#171717",color:"white",resize:"vertical"}}/>
+            </label>
+            <button type="submit" disabled={aiLoading || !educationLevel || !town.trim() || !country.trim() || !desiredWork.trim()} className="goldBtn" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>{aiLoading ? <><LoaderCircle size={17} className="spin"/> Searching suitable opportunities...</> : <><Send size={16}/> Find opportunities for me</>}</button>
+          </form>
+        </>}
         {aiError && <p role="alert" style={{color:"#ff9b9b",marginBottom:0}}>{aiError}</p>}
         {answer && <div style={{marginTop:16,padding:14,borderRadius:12,background:"rgba(255,255,255,.06)",lineHeight:1.7,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}><b style={{display:"block",marginBottom:8}}>OPPORTUNITY BRIDGE AI</b>{renderAiAnswer(answer)}</div>}
-        <p style={{fontSize:12,opacity:.75,margin:"12px 0 0"}}>Live web findings are not automatically verified or added to the directory. Only listings marked Verified in the directory are confirmed by OPPORTUNITY BRIDGE. Never share BVN, OTP, PIN or passwords.</p>
+        <p style={{fontSize:12,opacity:.75,margin:"12px 0 0"}}>AI search results are leads, not a guarantee of selection. External opportunities are not automatically verified or added to the directory. Never share BVN, OTP, PIN or passwords.</p>
       </section>
 
       <span className="eyebrow">OPPORTUNITY BRIDGE DIRECTORY</span>
