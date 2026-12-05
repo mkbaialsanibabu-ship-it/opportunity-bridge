@@ -8,7 +8,7 @@ type Plan="premium"|"pro";
 type Cycle="monthly"|"yearly";
 const money=(n:number)=>"₦"+n.toLocaleString("en-NG");
 const plans=[
- {id:"premium" as Plan,name:"Premium",monthly:2500,yearly:20000,description:"For people who want more guided support.",features:["More AI opportunity searches","Advanced opportunity matching","CV and application guidance","Organised personal opportunity plan"]},
+ {id:"premium" as Plan,name:"Premium",monthly:2500,yearly:20000,description:"For people who want more guided support.",features:["Personalised AI opportunity matching","More AI searches and tailored results","CV and application guidance","Organised personal opportunity plan"]},
  {id:"pro" as Plan,name:"Pro",monthly:5000,yearly:45000,description:"For active opportunity seekers who need more help.",features:["Everything in Premium","Higher AI usage allowance","Priority matching tools","More detailed application preparation"]}
 ];
 export default function PricingPage(){
@@ -48,7 +48,7 @@ export default function PricingPage(){
      <span style={{fontSize:11,letterSpacing:".16em",fontWeight:900,color:"#b9c3cb"}}>FREE FOREVER</span>
      <h2 style={{fontSize:27,margin:"9px 0 3px"}}>Free</h2><div style={{fontSize:32,fontWeight:900,marginBottom:8}}>{money(0)}<small style={{fontSize:12,color:"#aeb8c0"}}> / always</small></div>
      <p style={{color:"#aeb8c0",fontSize:13,minHeight:42}}>Start exploring genuine opportunities without paying.</p>
-     {["Browse the opportunity directory","Official application links","Basic AI assistance","Save and track applications"].map(x=><p key={x} style={{fontSize:13,display:"flex",gap:9,alignItems:"center"}}><Check size={16} color="#9bd6ad"/>{x}</p>)}
+     {["Browse the opportunity directory","Official application links","Daily and closing-soon opportunity alerts","Save and track applications"].map(x=><p key={x} style={{fontSize:13,display:"flex",gap:9,alignItems:"center"}}><Check size={16} color="#9bd6ad"/>{x}</p>)}
      <Link href="/opportunities" style={{display:"block",textAlign:"center",marginTop:18,padding:12,borderRadius:10,border:"1px solid #6e7880",color:"#f1eee6",textDecoration:"none",fontWeight:800}}>Continue free</Link>
     </section>
     {plans.map((p,i)=><section key={p.id} style={{position:"relative",padding:22,border:"1px solid "+(i?"rgba(217,181,109,.65)":"rgba(217,181,109,.42)"),borderRadius:20,background:i?"linear-gradient(145deg,rgba(93,68,29,.32),#111923 65%)":"linear-gradient(145deg,#17232c,#0d141b)",boxShadow:i?"0 16px 40px rgba(0,0,0,.22)":"none"}}>
