@@ -74,6 +74,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Write a question between 3 and 700 characters." }, { status: 400 });
     }
 
+    // Handle greetings and casual conversation before querying listings or calling the AI.
+    // A greeting must never trigger a dump of directory opportunities.
+    const normalizedMessage = message.toLowerCase().replace(/[^\\p{L}\\p{N}\\s]/gu, " ").replace(/\\s+/g, " ").trim();
+    const greetingOnly = /^(hi|hello|hey|good morning|good afternoon|good evening|how are you|how r u|howdy|sannu|ina kwana|ina wuni|ina yini|barka da safe|barka da rana|barka da yamma|nagode|thank you|thanks)(\\s+(there|assistant|opportunity bridge|chatgpt))?$/.test(normalizedMessage);
+    if (greetingOnly) {
+      const isHausa = /^(sannu|ina kwana|ina wuni|ina yini|barka|nagode)/.test(normalizedMessage);
+      const answer = /^(nagode|thank you|thanks)/.test(normalizedMessage)
+        ? (isHausa ? "Babu komai! Ina nan idan kana buƙatar taimako." : "You're welcome! I'm here whenever you need help.")
+        : (isHausa ? "Sannu! Barka da zuwa OPPORTUNITY BRIDGE. Yaya zan taimaka maka yau?" : "Hello! Welcome to OPPORTUNITY BRIDGE. How can I help you today?");
+      return NextResponse.json({ answer, matchedListings: 0, webSearchEnabled: false, model: "greeting-handler" });
+    }
+
     const { data: opportunities, error: listingsError } = await supabase
       .from("opportunities")
       .select("title,category,country,location,description,eligibility,benefit,source_name,source_url,application_url,deadline_at,region_scope")
