@@ -351,16 +351,16 @@ export default function Opportunities() {
               </select>
             </label>
             <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>TOWN / CITY / STATE
-              <input required maxLength={100} value={town} onChange={e=>setTown(e.target.value)} placeholder="e.g. Maiduguri, Borno" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+              <input required maxLength={70} value={town} onChange={e=>setTown(e.target.value)} placeholder="e.g. Maiduguri, Borno" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
             </label>
             <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>COUNTRY
-              <input required maxLength={80} value={country} onChange={e=>setCountry(e.target.value)} placeholder="e.g. Nigeria" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+              <input required maxLength={60} value={country} onChange={e=>setCountry(e.target.value)} placeholder="e.g. Nigeria" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
             </label>
             <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>WHAT WORK OR OPPORTUNITY ARE YOU LOOKING FOR?
-              <input required maxLength={180} value={desiredWork} onChange={e=>setDesiredWork(e.target.value)} placeholder="e.g. mechanic training, driving job, scholarship, business grant" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+              <input required maxLength={120} value={desiredWork} onChange={e=>setDesiredWork(e.target.value)} placeholder="e.g. mechanic training, driving job, scholarship, business grant" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
             </label>
             <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>ANY OTHER DETAILS? (OPTIONAL)
-              <textarea value={question} onChange={e=>setQuestion(e.target.value)} maxLength={350} rows={2} placeholder="e.g. I prefer free training or opportunities that accept school leavers." style={{width:"100%",padding:13,borderRadius:12,border:"1px solid #806b36",background:"#171717",color:"white",resize:"vertical"}}/>
+              <textarea value={question} onChange={e=>setQuestion(e.target.value)} maxLength={180} rows={2} placeholder="e.g. I prefer free training or opportunities that accept school leavers." style={{width:"100%",padding:13,borderRadius:12,border:"1px solid #806b36",background:"#171717",color:"white",resize:"vertical"}}/>
             </label>
             <button type="submit" disabled={aiLoading || !educationLevel || !town.trim() || !country.trim() || !desiredWork.trim()} className="goldBtn" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>{aiLoading ? <><LoaderCircle size={17} className="spin"/> Searching suitable opportunities...</> : <><Send size={16}/> Find opportunities for me</>}</button>
           </form>
