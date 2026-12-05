@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { getAdminClient } from "@/lib/server/membership";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -72,6 +73,24 @@ export async function POST(request: NextRequest) {
     const message = typeof body.message === "string" ? body.message.trim() : "";
     if (message.length < 3 || message.length > 700) {
       return NextResponse.json({ error: "Write a question between 3 and 700 characters." }, { status: 400 });
+    }
+
+    // Enforce paid AI access on the server; the client-side lock is only presentation.
+    const admin = getAdminClient();
+    const { data: membership, error: membershipError } = await admin
+      .from("memberships")
+      .select("plan,status,expires_at")
+      .eq("user_id", userData.user.id)
+      .maybeSingle();
+    const membershipValid = !membershipError
+      && membership?.status === "active"
+      && ["premium", "pro"].includes(membership?.plan)
+      && !!membership?.expires_at
+      && new Date(membership.expires_at).getTime() > Date.now();
+    if (!membershipValid) {
+      return NextResponse.json({
+        error: "AI Opportunity Finder is a Premium feature. Please choose Premium or Pro to continue. The opportunity directory and official application links remain free."
+      }, { status: 403 });
     }
 
     // Handle greetings and casual conversation before querying listings or calling the AI.
