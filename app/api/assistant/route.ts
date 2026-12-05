@@ -26,10 +26,18 @@ function rankOpportunity(item: any, message: string) {
   ].filter(Boolean).join(" ").toLowerCase();
   let score = 0;
 
-  const terms = query.match(/[a-z0-9]{3,}/g) || [];
+  const stopWords = new Set(["the","and","for","with","from","that","this","are","you","your","find","show","give","please","want","need","looking","what","where","when","how"]);
+  const terms = (query.match(/[a-z0-9]{3,}/g) || []).filter(term => !stopWords.has(term));
   for (const term of terms) {
     if (text.includes(term)) score += 3;
   }
+
+  // Respect an explicitly requested country; never rank a different country
+  // above a local match simply because its title shares generic words.
+  if (/\bnigeria\b|\bnigerian\b/.test(query) && !/\bnigeria\b|\bnigerian\b/.test(text)) score -= 40;
+  if (/\bghana\b/.test(query) && !/\bghana\b/.test(text)) score -= 40;
+  if (/\bkenya\b/.test(query) && !/\bkenya\b/.test(text)) score -= 40;
+  if (/\bsouth africa\b/.test(query) && !/\bsouth africa\b/.test(text)) score -= 40;
 
   for (const [city, states] of Object.entries(stateAliases)) {
     if (query.includes(city.toLowerCase()) && states.some(state => text.includes(state))) score += 24;
@@ -95,7 +103,7 @@ export async function POST(request: NextRequest) {
 
     // Handle greetings and casual conversation before querying listings or calling the AI.
     // A greeting must never trigger a dump of directory opportunities.
-    const normalizedMessage = message.toLowerCase().replace(/[^\\p{L}\\p{N}\\s]/gu, " ").replace(/\\s+/g, " ").trim();
+    const normalizedMessage = message.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
     const greetingOnly = /^(hi|hello|hey|good morning|good afternoon|good evening|how are you|how r u|howdy|sannu|ina kwana|ina wuni|ina yini|barka da safe|barka da rana|barka da yamma|nagode|thank you|thanks)(\\s+(there|assistant|opportunity bridge|chatgpt))?$/.test(normalizedMessage);
     if (greetingOnly) {
       const isHausa = /^(sannu|ina kwana|ina wuni|ina yini|barka|nagode)/.test(normalizedMessage);
@@ -119,6 +127,7 @@ export async function POST(request: NextRequest) {
 
     const ranked = (opportunities || [])
       .map(item => ({ item, score: rankOpportunity(item, message) }))
+      .filter(entry => entry.score >= 10)
       .sort((a, b) => b.score - a.score || (a.item.deadline_at || "9999").localeCompare(b.item.deadline_at || "9999"))
       .slice(0, 4);
 
@@ -153,18 +162,18 @@ export async function POST(request: NextRequest) {
         model: "openai/gpt-oss-120b",
         temperature: 0.2,
         max_completion_tokens: 500,
-        tools: /\b(current|latest|new|newly|today|open now|find|search|available|deadline|closing soon|this week)\b/i.test(message) ? [{ type: "browser_search" }] : undefined,
+        tools: /\b(job|jobs|work|vacancy|vacancies|employment|scholarship|scholarships|grant|grants|funding|training|internship|internships|apprenticeship|opportunity|opportunities|current|latest|new|newly|today|open now|find|search|available|deadline|closing soon|this week)\b/i.test(message) ? [{ type: "browser_search" }] : undefined,
         messages: [
           {
             role: "system",
             content: `You are the OPPORTUNITY BRIDGE assistant. Help users find scholarships, grants, jobs, free training, internships and business support. Reply in the same language as the user (Hausa or English). Be concise, clear and practical.
 
 LIVE WEB SEARCH:
-- When a user asks to find current opportunities, newly posted openings, or opportunities in a location, use the browser_search tool to search the live web.
+- For every direct request to find jobs, grants, scholarships, internships, apprenticeships or training — including a request that names a country, state or city without saying "latest" — use browser_search to check the live web. Do not use web search for greetings or general explanations.
 - Search official provider pages first: government portals, employers' own career pages, universities, recognized scholarship providers, and official programme websites. Aggregator pages may help discover a lead but are NOT proof that it is open.
 - Only describe an external opportunity as currently open if the official provider page itself confirms the application window is open or gives a future deadline. If you cannot verify this on the official page, omit it or label it "not confirmed".
 - For every external opportunity you mention, include the exact title, provider, country/state, eligibility, stated deadline (if any), and the direct official application URL. Never invent URLs, contact details, dates or eligibility.
-- Label external findings clearly: "Found on the official website — not yet verified or published in the OPPORTUNITY BRIDGE directory." Never call web-search results "verified in the directory".
+- Label external findings clearly as "Live web results — not yet verified or published in the OPPORTUNITY BRIDGE directory." Never call web-search results "verified in the directory". Do not mix them into the directory table.
 - Separate these external findings from records supplied by the OPPORTUNITY BRIDGE database. Only database records below are "Verified in OPPORTUNITY BRIDGE".
 - Do not claim you searched all 36 states or found 200 opportunities unless the search actually returned and confirmed that many. It is better to return fewer trustworthy results than fill a quota.
 - Prioritize opportunities open to young people, school leavers and non-graduates when relevant. Clearly state when a role requires a degree, professional experience or a specific qualification.
