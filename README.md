@@ -1,24 +1,14 @@
 # Opportunity Bridge
 
-A smart platform for discovering scholarships, grants, jobs, free training and business support opportunities.
+A trusted directory for discovering scholarships, grants, jobs, free training, apprenticeships and business support opportunities.
 
-## Current build
-- Responsive landing page with a modern dark-and-gold visual identity.
-- English and Hausa safety warning displayed before the visitor continues.
-- Clear warnings never to share BVN, OTP, PINs, card details or passwords.
-- Opportunity categories and an introduction to Smart Match.
+## Core principles
+- Listings link directly to official provider pages.
+- Only evidence-checked listings are published as verified.
+- Users can browse opportunities and use official application links for free.
+- Smart Finder matches a user's details against verified listings already stored in the directory. It is a local matching tool, not an AI chatbot and does not claim to search the live internet.
+- Clear warnings tell users never to share BVN, OTP, PINs, card details or passwords.
+- Membership tools are optional and do not paywall basic opportunity access.
 
-## Not yet connected
-Authentication, payment processing, live opportunity data, Smart Match AI, saved listings and the admin verification dashboard are not active yet. They must be implemented and tested before the website is advertised as a working opportunity service.
-
-## Run locally
-```bash
-npm install
-npm run dev
-```
-
-## Product safety rules
-- Only publish opportunities after admin review.
-- Link to official application sources and never invent deadlines or eligibility rules.
-- Never promise that a user will receive a scholarship, job, grant or funding.
-- Payment must use a verified provider. Never request BVN, OTP, PIN or bank passwords.
+## Operations
+The admin dashboard reviews submitted opportunity records and success stories before publication. A listing must have credible verification evidence and valid official links before it can be approved.
