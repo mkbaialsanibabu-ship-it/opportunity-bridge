@@ -157,6 +157,10 @@ export async function POST(request: NextRequest) {
       deadline_at: shortText(item.deadline_at, 32)
     }));
 
+    // Detect opportunity searches in both English and Hausa. Without a tool,
+    // GPT-OSS defaults to tool_choice=none and can reject Hausa search requests
+    // when its system prompt asks it to browse.
+    const shouldSearch = /\b(job|jobs|work|vacancy|vacancies|employment|scholarship|scholarships|grant|grants|funding|training|internship|internships|apprenticeship|opportunity|opportunities|current|latest|new|newly|today|open now|find|search|available|deadline|closing soon|this week|tallafi|taimako|aiki|ayyuka|karatu|horaswa|horarwa|sana'a|damar aiki|neman aiki|neman tallafi|karatu kyauta)\b/i.test(message);
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -167,7 +171,8 @@ export async function POST(request: NextRequest) {
         model: "openai/gpt-oss-120b",
         temperature: 0.2,
         max_completion_tokens: 500,
-        tools: /\b(job|jobs|work|vacancy|vacancies|employment|scholarship|scholarships|grant|grants|funding|training|internship|internships|apprenticeship|opportunity|opportunities|current|latest|new|newly|today|open now|find|search|available|deadline|closing soon|this week)\b/i.test(message) ? [{ type: "browser_search" }] : undefined,
+        tool_choice: shouldSearch ? "auto" : "none",
+        tools: shouldSearch ? [{ type: "browser_search" }] : undefined,
         messages: [
           {
             role: "system",
@@ -230,7 +235,7 @@ Do not fabricate, exaggerate, or present guesses as facts. Never use a search sn
     return NextResponse.json({
       answer: answer.trim(),
       matchedListings: context.length,
-      webSearchEnabled: true,
+      webSearchEnabled: shouldSearch,
       model: result.model || "openai/gpt-oss-120b"
     });
   } catch (error) {
