@@ -54,7 +54,6 @@ export default function Opportunities() {
   const [countryFilter, setCountryFilter] = useState("All countries");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [aiError, setAiError] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
