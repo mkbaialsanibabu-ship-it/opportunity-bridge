@@ -171,7 +171,7 @@ export async function POST(request: NextRequest) {
         model: "openai/gpt-oss-120b",
         temperature: 0.2,
         max_completion_tokens: 500,
-        tool_choice: shouldSearch ? "auto" : "none",
+        ...(shouldSearch ? { tool_choice: "auto" } : {}),
         tools: shouldSearch ? [{ type: "browser_search" }] : undefined,
         messages: [
           {
