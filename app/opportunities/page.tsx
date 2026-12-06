@@ -338,7 +338,7 @@ export default function Opportunities() {
 
       <section style={{margin:"22px 0",padding:"20px",border:"1px solid rgba(212,175,55,.45)",borderRadius:18,background:"rgba(12,12,12,.72)"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}><Search size={24} color="#e8c75a"/><div><span className="eyebrow">SMART OPPORTUNITY FINDER</span><h2 style={{margin:"3px 0",fontSize:22}}>Find opportunities that match you</h2></div></div>
-        <p style={{margin:"0 0 14px",lineHeight:1.6}}>Use these details to filter the verified opportunities already listed in our directory. This tool works without AI and is free for everyone.</p>
+        <p style={{margin:"0 0 14px",lineHeight:1.6}}>Use these details to match you with verified opportunities already listed in our directory. This free tool is available to everyone.</p>
         <form onSubmit={runSmartFinder} style={{display:"grid",gap:10}}>
           <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>EDUCATION LEVEL
             <select required value={educationLevel} onChange={e=>setEducationLevel(e.target.value)} style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}>
