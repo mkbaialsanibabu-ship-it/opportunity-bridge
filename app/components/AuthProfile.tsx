@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut, UserRound, PencilLine } from "lucide-react";
+import { LogOut, UserRound, PencilLine, ShieldCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 export default function AuthProfile() {
   const [user, setUser] = useState<any>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [profile, setProfile] = useState<{full_name:string|null;avatar_url:string|null}>({full_name:null,avatar_url:null});
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -17,14 +18,25 @@ export default function AuthProfile() {
       const { data } = await supabase.auth.getUser();
       if (!mounted || !data.user) return;
       setUser(data.user);
-      const { data: details } = await supabase.from("profiles").select("full_name,avatar_url").eq("id",data.user.id).maybeSingle();
-      if (mounted && details) setProfile({full_name:details.full_name,avatar_url:details.avatar_url});
+      const [{ data: details }, { data: admin }] = await Promise.all([
+        supabase.from("profiles").select("full_name,avatar_url").eq("id", data.user.id).maybeSingle(),
+        supabase.from("admin_users").select("user_id").eq("user_id", data.user.id).maybeSingle()
+      ]);
+      if (!mounted) return;
+      if (details) setProfile({full_name:details.full_name,avatar_url:details.avatar_url});
+      setIsAdmin(!!admin);
     }
-    loadUser();
+    void loadUser();
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (mounted) {
-        setUser(session?.user ?? null);
-        if (!session?.user) setProfile({full_name:null,avatar_url:null});
+      if (!mounted) return;
+      setUser(session?.user ?? null);
+      if (!session?.user) {
+        setProfile({full_name:null,avatar_url:null});
+        setIsAdmin(false);
+      } else {
+        const id = session.user.id;
+        void supabase.from("admin_users").select("user_id").eq("user_id", id).maybeSingle()
+          .then(({data}) => { if (mounted) setIsAdmin(!!data); });
       }
     });
     return () => {
@@ -38,6 +50,7 @@ export default function AuthProfile() {
     const { error } = await supabase.auth.signOut();
     if (!error) {
       setUser(null);
+      setIsAdmin(false);
       router.replace("/");
     } else {
       setBusy(false);
@@ -55,7 +68,8 @@ export default function AuthProfile() {
         </span>
         <span className="accountDetails"><b>{displayName}</b><small>{user.email}</small><small style={{color:"#d9b56d",display:"flex",alignItems:"center",gap:4}}><PencilLine size={10}/> Edit profile</small></span>
       </a>
-      {user.email?.toLowerCase() === "mkbaialsanibabu@gmail.com" && <a href="/admin" className="accountLogout" style={{textDecoration:"none",borderColor:"#d9b56d",color:"#e8cd8a"}}>Admin dashboard</a>}\n      <button className="accountLogout" onClick={logout} disabled={busy}>
+      {isAdmin && <a href="/admin" className="accountLogout" style={{textDecoration:"none",borderColor:"#d9b56d",color:"#e8cd8a",display:"inline-flex",alignItems:"center",gap:7}}><ShieldCheck size={15}/> Admin dashboard</a>}
+      <button className="accountLogout" onClick={logout} disabled={busy}>
         <LogOut size={15}/>{busy ? "Logging out..." : "Log out"}
       </button>
     </div>
