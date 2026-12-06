@@ -29,7 +29,16 @@ const icons: Record<string, typeof GraduationCap> = {
 };
 
 function renderAiAnswer(value: string) {
-  return value.split(/(https?:\/\/[^\s]+)/g).map((part, index) => {
+  // Make older/model-generated Markdown readable on mobile even if the model
+  // accidentally returns a Markdown table or bold markers.
+  const readable = value
+    .replace(/^\s*\|?[-:\s|]+\|?\s*$/gm, "")
+    .replace(/^\s*\|/, "")
+    .replace(/\|\s*$/gm, "")
+    .replace(/\s*\|\s*/g, "  •  ")
+    .replace(/\*\*/g, "")
+    .replace(/^\s*#{1,6}\s*/gm, "");
+  return readable.split(/(https?:\/\/[^\s]+)/g).map((part, index) => {
     if (!/^https?:\/\//i.test(part)) return part;
     const clean = part.replace(/[),.;!?]+$/, "");
     const suffix = part.slice(clean.length);
