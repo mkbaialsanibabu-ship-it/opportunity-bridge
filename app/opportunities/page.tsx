@@ -70,6 +70,7 @@ export default function Opportunities() {
   const [storyLoading, setStoryLoading] = useState(false);
   const [educationLevel, setEducationLevel] = useState("");
   const [town, setTown] = useState("");
+  const [stateName, setStateName] = useState("");
   const [country, setCountry] = useState("");
   const [desiredWork, setDesiredWork] = useState("");
   const [membershipActive, setMembershipActive] = useState(false);
@@ -106,20 +107,18 @@ export default function Opportunities() {
     event.preventDefault();
     if (!membershipActive) { window.location.assign("/pricing"); return; }
     if (aiLoading) return;
-    const casualQuestion = question.trim();
-    const isSimpleConversation = /^(hi|hello|hey|sannu|nagode|thank you|thanks|kana jin hausa|kanajin hausa|kana iya hausa|kina jin hausa|do you speak hausa|can you speak hausa|do you understand hausa)[?.! ]*$/i.test(casualQuestion);
-    if (!isSimpleConversation && (!educationLevel.trim() || !town.trim() || !country.trim() || !desiredWork.trim())) {
+    if (!educationLevel.trim() || !town.trim() || !stateName.trim() || !country.trim() || !desiredWork.trim()) {
       setAiError("Please complete your education level, town, country and the type of work or opportunity you want.");
       return;
     }
-    const matchingRequest = isSimpleConversation ? casualQuestion : [
-      "Please find opportunities matched to this person's profile:",
+    const matchingRequest = [
+      "Find and match opportunities to this profile. This is a structured matching request, not a conversation.",
       "Education level: " + educationLevel.trim(),
-      "Town / city / state: " + town.trim(),
+      "Town / city: " + town.trim(),
+      "State / region: " + stateName.trim(),
       "Country: " + country.trim(),
-      "Desired work or opportunity: " + desiredWork.trim(),
-      casualQuestion ? "Additional details: " + casualQuestion : ""
-    ].filter(Boolean).join("\n");
+      "Desired work or opportunity: " + desiredWork.trim()
+    ].join("\n");
     setAiLoading(true); setAiError(""); setAnswer("");
     try {
       const { data } = await supabase.auth.getSession();
@@ -347,8 +346,8 @@ export default function Opportunities() {
       </section>
 
       <section style={{margin:"22px 0",padding:"20px",border:"1px solid rgba(212,175,55,.45)",borderRadius:18,background:"rgba(12,12,12,.72)"}}>
-        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}><Bot size={24} color="#e8c75a"/><div><span className="eyebrow">PREMIUM AI MATCHING</span><h2 style={{margin:"3px 0",fontSize:22}}>Find opportunities made for you</h2></div></div>
-        <p style={{margin:"0 0 14px",lineHeight:1.6}}>Tell our AI your education level, location, country and the work you want. It will look for relevant jobs, grants, scholarships and training, including suitable options beyond your town.</p>
+        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}><Bot size={24} color="#e8c75a"/><div><span className="eyebrow">SMART OPPORTUNITY FINDER</span><h2 style={{margin:"3px 0",fontSize:22}}>Find opportunities that match you</h2></div></div>
+        <p style={{margin:"0 0 14px",lineHeight:1.6}}>Enter your education level, location and the opportunity you want. Smart matching will look for relevant jobs, grants, scholarships and training that fit your details.</p>
         {!membershipActive ? <div style={{padding:16,borderRadius:13,border:"1px solid rgba(217,181,109,.35)",background:"rgba(217,181,109,.07)"}}>
           <b style={{display:"block",fontSize:15,color:"#f1d69a"}}>🔒 Premium feature — membership required</b>
           <p style={{fontSize:13,color:"#c5cbd0",lineHeight:1.65}}>Subscribe to Premium or Pro to unlock personalised AI opportunity matching. You can still browse the directory and use official application links for free.</p>
@@ -356,6 +355,7 @@ export default function Opportunities() {
         </div> : <>
           <p style={{fontSize:11,color:"#9de0b6",fontWeight:800,margin:"0 0 12px"}}>{membershipPlan} MEMBERSHIP ACTIVE</p>
           <form onSubmit={askAssistant} style={{display:"grid",gap:10}}>
+            <p style={{fontSize:12,color:"#a6b0ba",margin:"0 0 2px"}}>Complete these details so we can match opportunities to your profile.</p>
             <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>EDUCATION LEVEL
               <select required value={educationLevel} onChange={e=>setEducationLevel(e.target.value)} style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}>
                 <option value="">Choose education level</option><option>Primary school</option><option>JSS / Junior secondary</option><option>SSCE / Senior secondary</option><option>OND / NCE</option><option>HND</option><option>Bachelor's degree</option><option>Master's degree</option><option>PhD</option><option>Vocational / Trade qualification</option><option>No formal education</option><option>Currently a student</option>
@@ -364,20 +364,20 @@ export default function Opportunities() {
             <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>TOWN / CITY / STATE
               <input required maxLength={70} value={town} onChange={e=>setTown(e.target.value)} placeholder="e.g. Maiduguri, Borno" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
             </label>
+            <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>STATE / REGION
+              <input required maxLength={70} value={stateName} onChange={e=>setStateName(e.target.value)} placeholder="e.g. Borno" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+            </label>
             <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>COUNTRY
               <input required maxLength={60} value={country} onChange={e=>setCountry(e.target.value)} placeholder="e.g. Nigeria" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
             </label>
             <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>WHAT WORK OR OPPORTUNITY ARE YOU LOOKING FOR?
               <input required maxLength={120} value={desiredWork} onChange={e=>setDesiredWork(e.target.value)} placeholder="e.g. mechanic training, driving job, scholarship, business grant" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
             </label>
-            <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>ANY OTHER DETAILS? (OPTIONAL)
-              <textarea value={question} onChange={e=>setQuestion(e.target.value)} maxLength={180} rows={2} placeholder="e.g. I prefer free training or opportunities that accept school leavers." style={{width:"100%",padding:13,borderRadius:12,border:"1px solid #806b36",background:"#171717",color:"white",resize:"vertical"}}/>
-            </label>
-            <button type="submit" disabled={aiLoading || !educationLevel || !town.trim() || !country.trim() || !desiredWork.trim()} className="goldBtn" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>{aiLoading ? <><LoaderCircle size={17} className="spin"/> Searching suitable opportunities...</> : <><Send size={16}/> Find opportunities for me</>}</button>
+            <button type="submit" disabled={aiLoading || !educationLevel || !town.trim() || !stateName.trim() || !country.trim() || !desiredWork.trim()} className="goldBtn" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>{aiLoading ? <><LoaderCircle size={17} className="spin"/> Matching opportunities to your profile...</> : <><Send size={16}/> Find my matches</>}</button>
           </form>
         </>}
         {aiError && <p role="alert" style={{color:"#ff9b9b",marginBottom:0}}>{aiError}</p>}
-        {answer && <div style={{marginTop:16,padding:14,borderRadius:12,background:"rgba(255,255,255,.06)",lineHeight:1.7,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}><b style={{display:"block",marginBottom:8}}>OPPORTUNITY BRIDGE AI</b>{renderAiAnswer(answer)}</div>}
+        {answer && <div style={{marginTop:16,padding:14,borderRadius:12,background:"rgba(255,255,255,.06)",lineHeight:1.7,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}><b style={{display:"block",marginBottom:8}}>YOUR MATCHED OPPORTUNITIES</b>{renderAiAnswer(answer)}</div>}
         <p style={{fontSize:12,opacity:.75,margin:"12px 0 0"}}>AI search results are leads, not a guarantee of selection. External opportunities are not automatically verified or added to the directory. Never share BVN, OTP, PIN or passwords.</p>
       </section>
 
