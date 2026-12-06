@@ -28,23 +28,6 @@ const icons: Record<string, typeof GraduationCap> = {
   training: BookOpenCheck, business_support: Sparkles,
 };
 
-function renderAiAnswer(value: string) {
-  // Convert Markdown tables into readable mobile-friendly bullet lines.
-  const readable = value.split("\n").map(line => {
-    const trimmed = line.trim();
-    if (/^\|?\s*:?-{3,}.*\|.*-{3,}\s*\|?$/.test(trimmed)) return "";
-    if (trimmed.includes("|")) {
-      return trimmed.split("|").map(cell => cell.trim()).filter(Boolean).join("  •  ");
-    }
-    return trimmed.replace(/\*\*/g, "").replace(/^\s*#{1,6}\s*/, "");
-  }).join("\n");
-  return readable.split(/(https?:\/\/[^\s]+)/g).map((part, index) => {
-    if (!/^https?:\/\//i.test(part)) return part;
-    const clean = part.replace(/[),.;!?]+$/, "");
-    const suffix = part.slice(clean.length);
-    return <span key={index}><a href={clean} target="_blank" rel="noopener noreferrer" style={{color:"#e8c75a",textDecoration:"underline",overflowWrap:"anywhere"}}>{clean}</a>{suffix}</span>;
-  });
-}
 
 export default function Opportunities() {
   const [rows, setRows] = useState<Opportunity[]>([]);
