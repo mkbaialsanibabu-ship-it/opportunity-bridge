@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Search, Globe2, ShieldCheck, ExternalLink, GraduationCap, BriefcaseBusiness, HandCoins, BookOpenCheck, Sparkles, Send, Bot, LoaderCircle, BookmarkCheck, ClipboardList, Trash2, Bell, Trophy, Clock3, Star, TrendingUp } from "lucide-react";
+import { Search, Globe2, ShieldCheck, ExternalLink, GraduationCap, BriefcaseBusiness, HandCoins, BookOpenCheck, Sparkles, Send, BookmarkCheck, ClipboardList, Trash2, Bell, Trophy, Clock3, Star, TrendingUp } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import AuthProfile from "@/app/components/AuthProfile";
 
@@ -54,9 +54,6 @@ export default function Opportunities() {
   const [countryFilter, setCountryFilter] = useState("All countries");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [answer, setAnswer] = useState("");
-  const [aiError, setAiError] = useState("");
-  const [aiLoading, setAiLoading] = useState(false);
   const [applications, setApplications] = useState<Application[]>([]);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [applicationMessage, setApplicationMessage] = useState("");
@@ -72,17 +69,13 @@ export default function Opportunities() {
   const [stateName, setStateName] = useState("");
   const [country, setCountry] = useState("");
   const [desiredWork, setDesiredWork] = useState("");
-  const [membershipActive, setMembershipActive] = useState(false);
-  const [membershipPlan, setMembershipPlan] = useState("");
+  const [smartFinderSubmitted, setSmartFinderSubmitted] = useState(false);
 
   useEffect(() => {
     let active = true;
     async function load() {
       const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData.session) { window.location.replace("/"); return; }
-      const { data: membershipData } = await supabase.from("memberships").select("plan,status,expires_at").eq("user_id", sessionData.session.user.id).maybeSingle();
-      const membershipIsActive = membershipData?.status === "active" && !!membershipData?.expires_at && new Date(membershipData.expires_at).getTime() > Date.now() && ["premium","pro"].includes(membershipData.plan);
-      if (active) { setMembershipActive(membershipIsActive); setMembershipPlan(membershipIsActive ? String(membershipData.plan).toUpperCase() : ""); }
       const { data: applicationData } = await supabase.from("user_applications").select("id,opportunity_id,status,applied_at,notes,updated_at,opportunities(title,category,application_url,deadline_at)").eq("user_id", sessionData.session.user.id).order("updated_at", { ascending: false });
       if (active) setApplications((applicationData ?? []) as unknown as Application[]);
       const { data: storyData } = await supabase.from("success_stories").select("id,display_name,story,outcome,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(6);
@@ -102,40 +95,9 @@ export default function Opportunities() {
     return () => { active = false; };
   }, []);
 
-  async function askAssistant(event: React.FormEvent<HTMLFormElement>) {
+  function runSmartFinder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!membershipActive) { window.location.assign("/pricing"); return; }
-    if (aiLoading) return;
-    if (!educationLevel.trim() || !town.trim() || !stateName.trim() || !country.trim() || !desiredWork.trim()) {
-      setAiError("Please complete your education level, town, country and the type of work or opportunity you want.");
-      return;
-    }
-    const matchingRequest = [
-      "Find and match opportunities to this profile. This is a structured matching request, not a conversation.",
-      "Education level: " + educationLevel.trim(),
-      "Town / city: " + town.trim(),
-      "State / region: " + stateName.trim(),
-      "Country: " + country.trim(),
-      "Desired work or opportunity: " + desiredWork.trim()
-    ].join("\n");
-    setAiLoading(true); setAiError(""); setAnswer("");
-    try {
-      const { data } = await supabase.auth.getSession();
-      const token = data.session?.access_token;
-      if (!token) throw new Error("Please sign in again.");
-      const response = await fetch("/api/assistant", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ message: matchingRequest })
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "AI request failed.");
-      setAnswer(result.answer);
-    } catch (err) {
-      setAiError(err instanceof Error ? err.message : "Could not contact the AI. Try again.");
-    } finally {
-      setAiLoading(false);
-    }
+    setSmartFinderSubmitted(true);
   }
 
   async function saveApplication(opportunityId: string) {
@@ -187,6 +149,53 @@ export default function Opportunities() {
     const countryMatch = countryFilter === "All countries" || (x.country || "").trim().toLowerCase() === countryFilter.toLowerCase();
     return countryMatch && regionMatch && (cat === "All" || x.category === cat) && haystack.includes(q.toLowerCase());
   }), [rows, q, cat, region, countryFilter]);
+
+  const smartMatches = useMemo(() => {
+    if (!smartFinderSubmitted) return [];
+    const normalize = (value: string | null | undefined) => (value || "").toLowerCase().replace(/[^a-z0-9\\s]/g, " ").replace(/\\s+/g, " ").trim();
+    const wanted = normalize(desiredWork);
+    const terms = wanted.split(" ").filter(word => word.length > 2 && !["the","and","for","with","want","need","looking","find","opportunity","opportunities"].includes(word));
+    const requestedCountry = normalize(country);
+    const requestedState = normalize(stateName);
+    const requestedTown = normalize(town);
+    const education = normalize(educationLevel);
+    const categoryHints: Record<string, string[]> = {
+      scholarship: ["scholarship","education","study","university","student"],
+      grant: ["grant","funding","business support","startup"],
+      job: ["job","work","employment","vacancy","career"],
+      training: ["training","skill","vocational","apprentice","course"]
+    };
+    const wantedCategories = Object.entries(categoryHints).filter(([, words]) => words.some(word => wanted.includes(word))).map(([key]) => key);
+    return rows.map(item => {
+      const title = normalize(item.title);
+      const itemCountry = normalize(item.country);
+      const location = normalize(item.location);
+      const regionScope = normalize(item.region_scope);
+      const details = normalize([item.title,item.category,item.description,item.eligibility,item.benefit].join(" "));
+      const globalListing = /global|worldwide|international|remote|online/.test([location,regionScope,itemCountry].join(" "));
+      if (requestedCountry && itemCountry && !itemCountry.includes(requestedCountry) && !requestedCountry.includes(itemCountry) && !globalListing) return null;
+      const locationText = [location,regionScope].join(" ");
+      const townMatch = requestedTown && locationText.includes(requestedTown);
+      const stateMatch = requestedState && locationText.includes(requestedState);
+      const stateIsInTown = requestedState && requestedTown.includes(requestedState);
+      if (!globalListing && locationText && requestedState && !stateMatch && !townMatch && !stateIsInTown && !/nigeria|africa/.test(regionScope)) return null;
+      const eligibility = normalize(item.eligibility);
+      const requiresDegree = /bachelor|master|phd|degree/.test(eligibility);
+      const hasDegree = /bachelor|master|phd|degree/.test(education);
+      if (requiresDegree && !hasDegree && !/equivalent|or higher|any qualification/.test(eligibility)) return null;
+      let score = 0;
+      for (const term of terms) if (details.includes(term)) score += title.includes(term) ? 4 : 2;
+      if (wantedCategories.includes(item.category)) score += 5;
+      if (townMatch) score += 4;
+      if (stateMatch || stateIsInTown) score += 3;
+      if (globalListing) score += 1;
+      if (itemCountry && requestedCountry && itemCountry.includes(requestedCountry)) score += 4;
+      if (!eligibility || /all education|any education|no formal|school leaver|jss|secondary|ssce/.test(eligibility)) score += 1;
+      return { item, score };
+    }).filter((entry): entry is {item: Opportunity; score: number} => !!entry && entry.score >= 2)
+      .sort((a,b)=>b.score-a.score || (a.item.deadline_at || "9999").localeCompare(b.item.deadline_at || "9999"))
+      .slice(0,8).map(entry=>entry.item);
+  }, [rows, smartFinderSubmitted, educationLevel, town, stateName, country, desiredWork]);
 
   const now = Date.now();
   const freshOpportunities = rows.filter(x => {
@@ -345,39 +354,42 @@ export default function Opportunities() {
       </section>
 
       <section style={{margin:"22px 0",padding:"20px",border:"1px solid rgba(212,175,55,.45)",borderRadius:18,background:"rgba(12,12,12,.72)"}}>
-        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}><Bot size={24} color="#e8c75a"/><div><span className="eyebrow">SMART OPPORTUNITY FINDER</span><h2 style={{margin:"3px 0",fontSize:22}}>Find opportunities that match you</h2></div></div>
-        <p style={{margin:"0 0 14px",lineHeight:1.6}}>Enter your education level, location and the opportunity you want. Smart matching will look for relevant jobs, grants, scholarships and training that fit your details.</p>
-        {!membershipActive ? <div style={{padding:16,borderRadius:13,border:"1px solid rgba(217,181,109,.35)",background:"rgba(217,181,109,.07)"}}>
-          <b style={{display:"block",fontSize:15,color:"#f1d69a"}}>🔒 Premium feature — membership required</b>
-          <p style={{fontSize:13,color:"#c5cbd0",lineHeight:1.65}}>Subscribe to Premium or Pro to unlock personalised AI opportunity matching. You can still browse the directory and use official application links for free.</p>
-          <a href="/pricing" style={{display:"inline-flex",padding:"11px 16px",borderRadius:9,background:"linear-gradient(135deg,#e8cd8a,#bd9141)",color:"#17130b",fontWeight:900,textDecoration:"none"}}>View Premium & Pro plans →</a>
-        </div> : <>
-          <p style={{fontSize:11,color:"#9de0b6",fontWeight:800,margin:"0 0 12px"}}>{membershipPlan} MEMBERSHIP ACTIVE</p>
-          <form onSubmit={askAssistant} style={{display:"grid",gap:10}}>
-            <p style={{fontSize:12,color:"#a6b0ba",margin:"0 0 2px"}}>Complete these details so we can match opportunities to your profile.</p>
-            <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>EDUCATION LEVEL
-              <select required value={educationLevel} onChange={e=>setEducationLevel(e.target.value)} style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}>
-                <option value="">Choose education level</option><option>Primary school</option><option>JSS / Junior secondary</option><option>SSCE / Senior secondary</option><option>OND / NCE</option><option>HND</option><option>Bachelor's degree</option><option>Master's degree</option><option>PhD</option><option>Vocational / Trade qualification</option><option>No formal education</option><option>Currently a student</option>
-              </select>
-            </label>
-            <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>TOWN / CITY / STATE
-              <input required maxLength={70} value={town} onChange={e=>setTown(e.target.value)} placeholder="e.g. Maiduguri, Borno" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
-            </label>
-            <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>STATE / REGION
-              <input required maxLength={70} value={stateName} onChange={e=>setStateName(e.target.value)} placeholder="e.g. Borno" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
-            </label>
-            <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>COUNTRY
-              <input required maxLength={60} value={country} onChange={e=>setCountry(e.target.value)} placeholder="e.g. Nigeria" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
-            </label>
-            <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>WHAT WORK OR OPPORTUNITY ARE YOU LOOKING FOR?
-              <input required maxLength={120} value={desiredWork} onChange={e=>setDesiredWork(e.target.value)} placeholder="e.g. mechanic training, driving job, scholarship, business grant" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
-            </label>
-            <button type="submit" disabled={aiLoading || !educationLevel || !town.trim() || !stateName.trim() || !country.trim() || !desiredWork.trim()} className="goldBtn" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>{aiLoading ? <><LoaderCircle size={17} className="spin"/> Matching opportunities to your profile...</> : <><Send size={16}/> Find my matches</>}</button>
-          </form>
-        </>}
-        {aiError && <p role="alert" style={{color:"#ff9b9b",marginBottom:0}}>{aiError}</p>}
-        {answer && <div style={{marginTop:16,padding:14,borderRadius:12,background:"rgba(255,255,255,.06)",lineHeight:1.7,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}><b style={{display:"block",marginBottom:8}}>YOUR MATCHED OPPORTUNITIES</b>{renderAiAnswer(answer)}</div>}
-        <p style={{fontSize:12,opacity:.75,margin:"12px 0 0"}}>AI search results are leads, not a guarantee of selection. External opportunities are not automatically verified or added to the directory. Never share BVN, OTP, PIN or passwords.</p>
+        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}><Search size={24} color="#e8c75a"/><div><span className="eyebrow">SMART OPPORTUNITY FINDER</span><h2 style={{margin:"3px 0",fontSize:22}}>Find opportunities that match you</h2></div></div>
+        <p style={{margin:"0 0 14px",lineHeight:1.6}}>Use these details to filter the verified opportunities already listed in our directory. This tool works without AI and is free for everyone.</p>
+        <form onSubmit={runSmartFinder} style={{display:"grid",gap:10}}>
+          <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>EDUCATION LEVEL
+            <select required value={educationLevel} onChange={e=>setEducationLevel(e.target.value)} style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}>
+              <option value="">Choose education level</option><option>Primary school</option><option>JSS / Junior secondary</option><option>SSCE / Senior secondary</option><option>OND / NCE</option><option>HND</option><option>Bachelor's degree</option><option>Master's degree</option><option>PhD</option><option>Vocational / Trade qualification</option><option>No formal education</option><option>Currently a student</option>
+            </select>
+          </label>
+          <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>TOWN / CITY
+            <input required maxLength={70} value={town} onChange={e=>{setTown(e.target.value);setSmartFinderSubmitted(false);}} placeholder="e.g. Maiduguri" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+          </label>
+          <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>STATE / REGION
+            <input required maxLength={70} value={stateName} onChange={e=>{setStateName(e.target.value);setSmartFinderSubmitted(false);}} placeholder="e.g. Borno" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+          </label>
+          <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>COUNTRY
+            <input required maxLength={60} value={country} onChange={e=>{setCountry(e.target.value);setSmartFinderSubmitted(false);}} placeholder="e.g. Nigeria" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+          </label>
+          <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>WHAT WORK OR OPPORTUNITY ARE YOU LOOKING FOR?
+            <input required maxLength={120} value={desiredWork} onChange={e=>{setDesiredWork(e.target.value);setSmartFinderSubmitted(false);}} placeholder="e.g. mechanic training, driving job, scholarship, business grant" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+          </label>
+          <button type="submit" disabled={!educationLevel || !town.trim() || !stateName.trim() || !country.trim() || !desiredWork.trim()} className="goldBtn" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8}}><Search size={16}/> Find my matches</button>
+        </form>
+        {smartFinderSubmitted && <div style={{marginTop:16}}>
+          <b style={{display:"block",marginBottom:10,color:"#f1d69a"}}>{smartMatches.length} matching verified {smartMatches.length===1?"opportunity":"opportunities"} found</b>
+          {smartMatches.length===0 ? <p style={{fontSize:13,lineHeight:1.65}}>No verified listing currently matches all the details closely. Try a broader opportunity type or location. This finder searches only listings already in our directory; it does not search the whole internet.</p> :
+            <div style={{display:"grid",gap:12}}>{smartMatches.map(item=><article key={item.id} style={{padding:14,border:"1px solid rgba(217,181,109,.28)",borderRadius:12,background:"rgba(255,255,255,.035)"}}>
+              <span style={{fontSize:10,color:"#e8c75a",fontWeight:800,textTransform:"uppercase"}}>{item.category.replace("_"," ")}</span>
+              <h3 style={{margin:"5px 0",fontSize:16}}>{item.title}</h3>
+              <p style={{fontSize:12,lineHeight:1.6,margin:"0 0 7px"}}>{item.description}</p>
+              {item.eligibility && <p style={{fontSize:12,margin:"4px 0"}}><b>Eligibility:</b> {item.eligibility}</p>}
+              {item.deadline_at && <p style={{fontSize:12,margin:"4px 0"}}><b>Deadline:</b> {new Date(item.deadline_at).toLocaleDateString()}</p>}
+              <p style={{fontSize:11,color:"#aeb8c0",margin:"6px 0"}}>Verified source: {item.source_name}</p>
+              <a className="primary-btn" href={item.application_url} target="_blank" rel="noopener noreferrer">Official application <ExternalLink size={15}/></a>
+            </article>)}</div>}
+        </div>}
+        <p style={{fontSize:12,opacity:.75,margin:"12px 0 0"}}>Matches are selected from verified listings in OPPORTUNITY BRIDGE only. Always check eligibility and deadlines on the provider's official website. Never share BVN, OTP, PIN or passwords.</p>
       </section>
 
       <span className="eyebrow">OPPORTUNITY BRIDGE DIRECTORY</span>
