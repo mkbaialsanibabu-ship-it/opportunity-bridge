@@ -113,6 +113,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ answer, matchedListings: 0, webSearchEnabled: false, model: "greeting-handler" });
     }
 
+    // Answer simple language-capability questions directly; they are not opportunity searches.
+    if (/^(kana jin hausa|kanajin hausa|kana iya hausa|kina jin hausa|do you speak hausa|can you speak hausa|do you understand hausa)[?.! ]*$/i.test(normalizedMessage)) {
+      return NextResponse.json({ answer: "Eh, ina jin Hausa kuma zan iya taimaka maka da Hausa. Me kake son sani?", matchedListings: 0, webSearchEnabled: false, model: "conversation-handler" });
+    }
+
     const { data: opportunities, error: listingsError } = await supabase
       .from("opportunities")
       .select("title,category,country,location,description,eligibility,benefit,source_name,source_url,application_url,deadline_at,region_scope")
@@ -167,6 +172,8 @@ export async function POST(request: NextRequest) {
           {
             role: "system",
             content: `You are the OPPORTUNITY BRIDGE assistant. Help users find scholarships, grants, jobs, free training, internships and business support. Reply in the same language as the user (Hausa or English). Be concise, clear and practical.
+- If the user is only greeting you or asking whether you understand/speak Hausa, answer that directly in one short sentence. Do not list opportunities.
+- OUTPUT FORMAT: Use plain text with short headings and numbered/bulleted items. Never use Markdown tables, pipe characters as table columns, separator rows, Markdown bold markers (**), HTML tags, or escaped HTML. Write each opportunity as a compact readable item with labels on separate lines. URLs must be plain full URLs.
 
 LIVE WEB SEARCH:
 - For every direct request to find jobs, grants, scholarships, internships, apprenticeships or training — including a request that names a country, state or city without saying "latest" — use browser_search to check the live web. Do not use web search for greetings or general explanations.
