@@ -55,7 +55,7 @@ export default function AuthProfile() {
         </span>
         <span className="accountDetails"><b>{displayName}</b><small>{user.email}</small><small style={{color:"#d9b56d",display:"flex",alignItems:"center",gap:4}}><PencilLine size={10}/> Edit profile</small></span>
       </a>
-      <button className="accountLogout" onClick={logout} disabled={busy}>
+      {user.email?.toLowerCase() === "mkbaialsanibabu@gmail.com" && <a href="/admin" className="accountLogout" style={{textDecoration:"none",borderColor:"#d9b56d",color:"#e8cd8a"}}>Admin dashboard</a>}\n      <button className="accountLogout" onClick={logout} disabled={busy}>
         <LogOut size={15}/>{busy ? "Logging out..." : "Log out"}
       </button>
     </div>
