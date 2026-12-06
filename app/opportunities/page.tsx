@@ -29,15 +29,15 @@ const icons: Record<string, typeof GraduationCap> = {
 };
 
 function renderAiAnswer(value: string) {
-  // Make older/model-generated Markdown readable on mobile even if the model
-  // accidentally returns a Markdown table or bold markers.
-  const readable = value
-    .replace(/^\s*\|?[-:\s|]+\|?\s*$/gm, "")
-    .replace(/^\s*\|/, "")
-    .replace(/\|\s*$/gm, "")
-    .replace(/\s*\|\s*/g, "  •  ")
-    .replace(/\*\*/g, "")
-    .replace(/^\s*#{1,6}\s*/gm, "");
+  // Convert Markdown tables into readable mobile-friendly bullet lines.
+  const readable = value.split("\n").map(line => {
+    const trimmed = line.trim();
+    if (/^\|?\s*:?-{3,}.*\|.*-{3,}\s*\|?$/.test(trimmed)) return "";
+    if (trimmed.includes("|")) {
+      return trimmed.split("|").map(cell => cell.trim()).filter(Boolean).join("  •  ");
+    }
+    return trimmed.replace(/\*\*/g, "").replace(/^\s*#{1,6}\s*/, "");
+  }).join("\n");
   return readable.split(/(https?:\/\/[^\s]+)/g).map((part, index) => {
     if (!/^https?:\/\//i.test(part)) return part;
     const clean = part.replace(/[),.;!?]+$/, "");
@@ -104,19 +104,21 @@ export default function Opportunities() {
 
   async function askAssistant(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!educationLevel.trim() || !town.trim() || !country.trim() || !desiredWork.trim()) {
+    if (!membershipActive) { window.location.assign("/pricing"); return; }
+    if (aiLoading) return;
+    const casualQuestion = question.trim();
+    const isSimpleConversation = /^(hi|hello|hey|sannu|nagode|thank you|thanks|kana jin hausa|kanajin hausa|kana iya hausa|kina jin hausa|do you speak hausa|can you speak hausa|do you understand hausa)[?.! ]*$/i.test(casualQuestion);
+    if (!isSimpleConversation && (!educationLevel.trim() || !town.trim() || !country.trim() || !desiredWork.trim())) {
       setAiError("Please complete your education level, town, country and the type of work or opportunity you want.");
       return;
     }
-    if (!membershipActive) { window.location.assign("/pricing"); return; }
-    if (aiLoading) return;
-    const matchingRequest = [
+    const matchingRequest = isSimpleConversation ? casualQuestion : [
       "Please find opportunities matched to this person's profile:",
       "Education level: " + educationLevel.trim(),
       "Town / city / state: " + town.trim(),
       "Country: " + country.trim(),
       "Desired work or opportunity: " + desiredWork.trim(),
-      question.trim() ? "Additional details: " + question.trim() : ""
+      casualQuestion ? "Additional details: " + casualQuestion : ""
     ].filter(Boolean).join("\n");
     setAiLoading(true); setAiError(""); setAnswer("");
     try {
