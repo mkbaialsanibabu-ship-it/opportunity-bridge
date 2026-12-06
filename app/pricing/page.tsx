@@ -8,8 +8,8 @@ type Plan="premium"|"pro";
 type Cycle="monthly"|"yearly";
 const money=(n:number)=>"₦"+n.toLocaleString("en-NG");
 const plans=[
- {id:"premium" as Plan,name:"Premium",monthly:2500,yearly:20000,description:"For people who want more guided support.",features:["Personalised AI opportunity matching","More AI searches and tailored results","CV and application guidance","Organised personal opportunity plan"]},
- {id:"pro" as Plan,name:"Pro",monthly:5000,yearly:45000,description:"For active opportunity seekers who need more help.",features:["Everything in Premium","Higher AI usage allowance","Priority matching tools","More detailed application preparation"]}
+ {id:"premium" as Plan,name:"Premium",monthly:2500,yearly:20000,description:"Practical tools to prepare stronger applications.",features:["CV builder with print / save as PDF","Editable cover-letter template","Application preparation checklist","Personal application action plan"]},
+ {id:"pro" as Plan,name:"Pro",monthly:5000,yearly:45000,description:"Extra preparation tools for active applicants.",features:["Everything in Premium","Interview preparation guide","Expanded cover-letter templates","30-day application planner"]}
 ];
 export default function PricingPage(){
  const [cycle,setCycle]=useState<Cycle>("monthly");
