@@ -135,7 +135,7 @@ export default function Opportunities() {
 
   const smartMatches = useMemo(() => {
     if (!smartFinderSubmitted) return [];
-    const normalize = (value: string | null | undefined) => (value || "").toLowerCase().replace(/[^a-z0-9\\s]/g, " ").replace(/\\s+/g, " ").trim();
+    const normalize = (value: string | null | undefined) => (value || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
     const wanted = normalize(desiredWork);
     const terms = wanted.split(" ").filter(word => word.length > 2 && !["the","and","for","with","want","need","looking","find","opportunity","opportunities"].includes(word));
     const requestedCountry = normalize(country);
