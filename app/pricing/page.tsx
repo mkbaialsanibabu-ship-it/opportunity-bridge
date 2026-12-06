@@ -42,7 +42,7 @@ export default function PricingPage(){
     <button onClick={()=>setCycle("monthly")} style={{padding:"10px 16px",borderRadius:30,border:"1px solid #b38b43",background:cycle==="monthly"?"#d9b56d":"#101821",color:cycle==="monthly"?"#16120a":"#f5e8c6",fontWeight:800}}>Monthly</button>
     <button onClick={()=>setCycle("yearly")} style={{padding:"10px 16px",borderRadius:30,border:"1px solid #b38b43",background:cycle==="yearly"?"#d9b56d":"#101821",color:cycle==="yearly"?"#16120a":"#f5e8c6",fontWeight:800}}>Yearly · Save more</button>
    </div>
-   {membership?.status==="active"&&<div style={{maxWidth:720,margin:"0 auto 18px",padding:14,border:"1px solid rgba(120,190,140,.45)",borderRadius:13,background:"rgba(40,100,65,.13)",fontSize:13}}>Your current plan: <b>{membership.plan?.toUpperCase()}</b> · Active{membership.expires_at?" until "+new Date(membership.expires_at).toLocaleDateString():""}.</div>}
+   {membership?.status==="active"&&<div style={{maxWidth:720,margin:"0 auto 18px",padding:14,border:"1px solid rgba(120,190,140,.45)",borderRadius:13,background:"rgba(40,100,65,.13)",fontSize:13}}>Your current plan: <b>{membership.plan?.toUpperCase()}</b> · Active{membership.expires_at?" until "+new Date(membership.expires_at).toLocaleDateString():""}. <Link href="/member-tools" style={{color:"#e8c77e",fontWeight:800,marginLeft:8}}>Open member tools →</Link></div>}
    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,290px),1fr))",gap:16}}>
     <section style={{padding:22,border:"1px solid rgba(217,181,109,.25)",borderRadius:20,background:"linear-gradient(145deg,#131d27,#0d141b)"}}>
      <span style={{fontSize:11,letterSpacing:".16em",fontWeight:900,color:"#b9c3cb"}}>FREE FOREVER</span>
