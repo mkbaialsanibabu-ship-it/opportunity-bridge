@@ -199,6 +199,11 @@ export default function Opportunities() {
     const stamp = x.published_at || x.created_at;
     return stamp ? now - new Date(stamp).getTime() <= 7 * 86400000 : false;
   }).sort((a,b)=>new Date(b.published_at || b.created_at || 0).getTime()-new Date(a.published_at || a.created_at || 0).getTime()).slice(0,4);
+  const personalReminders = applications
+    .filter(app => app.status !== "successful" && app.status !== "rejected" && app.opportunities?.deadline_at)
+    .map(app => ({ ...app, daysLeft: Math.ceil((new Date(app.opportunities!.deadline_at!).getTime() - now) / 86400000) }))
+    .filter(app => app.daysLeft >= 0 && app.daysLeft <= 14)
+    .sort((a,b) => a.daysLeft - b.daysLeft);
   const closingSoon = rows.filter(x => {
     if (!x.deadline_at) return false;
     const days = new Date(x.deadline_at).getTime() - now;
@@ -317,6 +322,11 @@ export default function Opportunities() {
       <section style={{margin:"22px 0",padding:18,border:"1px solid rgba(217,181,109,.3)",borderRadius:16,background:"rgba(12,18,25,.88)"}}>
         <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:12}}><Bell color="#e8c75a"/><div><span className="eyebrow">STAY AHEAD</span><h2 style={{fontSize:21,margin:"3px 0"}}>Daily Opportunity Alerts</h2></div></div>
         {freshOpportunities.length ? <div style={{display:"grid",gap:9}}>{freshOpportunities.map(x=><article key={x.id} style={{padding:12,borderRadius:10,background:"rgba(255,255,255,.04)"}}><span style={{fontSize:10,color:"#9de0b6",fontWeight:800}}>NEW • VERIFIED</span><b style={{display:"block",margin:"4px 0"}}>{x.title}</b><small style={{color:"#a6b0ba"}}>{x.country || x.location || "Global"} · {x.category}</small></article>)}</div> : <p style={{fontSize:13,color:"#a6b0ba",margin:0}}>No newly published verified opportunities in the last 7 days. Check back for updates.</p>}
+      </section>
+      <section style={{margin:"22px 0",padding:18,border:"1px solid rgba(217,181,109,.3)",borderRadius:16,background:"rgba(12,18,25,.88)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:12}}><Bell color="#e8c75a"/><div><span className="eyebrow">PERSONAL REMINDERS</span><h2 style={{fontSize:21,margin:"3px 0"}}>Your saved deadlines</h2></div></div>
+        <p style={{fontSize:12,color:"#a6b0ba",margin:"0 0 12px"}}>A reminder list for opportunities you saved. Open this page to check upcoming dates; these are in-app reminders, not push notifications.</p>
+        {personalReminders.length ? <div style={{display:"grid",gap:9}}>{personalReminders.map(app=><article key={app.id} style={{padding:12,borderRadius:10,background:"rgba(255,255,255,.04)"}}><b>{app.opportunities?.title || "Saved opportunity"}</b><p style={{fontSize:12,color:"#e8c75a",margin:"5px 0"}}>{app.daysLeft===0?"Deadline is today":app.daysLeft===1?"1 day left":app.daysLeft+" days left"} · {new Date(app.opportunities!.deadline_at!).toLocaleDateString()}</p><a href={app.opportunities?.application_url || "#"} target="_blank" rel="noopener noreferrer" style={{fontSize:12,color:"#e8c75a",textDecoration:"underline"}}>Open provider application</a></article>)}</div> : <p style={{fontSize:13,color:"#a6b0ba",margin:0}}>No saved opportunities are closing in the next 14 days. Save opportunities you plan to apply for and their upcoming deadlines will appear here.</p>}
       </section>
       <section style={{margin:"22px 0",padding:18,border:"1px solid rgba(217,181,109,.3)",borderRadius:16,background:"rgba(12,18,25,.88)"}}>
         <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:12}}><Clock3 color="#e8c75a"/><div><span className="eyebrow">DON'T MISS OUT</span><h2 style={{fontSize:21,margin:"3px 0"}}>Closing Soon</h2></div></div>
