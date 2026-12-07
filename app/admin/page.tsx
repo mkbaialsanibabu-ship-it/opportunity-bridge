@@ -16,6 +16,8 @@ export default function AdminPage(){
  const [allowed,setAllowed]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState("");
  const [rows,setRows]=useState<Opportunity[]>([]),[stories,setStories]=useState<Story[]>([]);
  const [busy,setBusy]=useState(""),[tab,setTab]=useState<"opportunities"|"stories">("opportunities"),[filter,setFilter]=useState("pending_review"),[query,setQuery]=useState("");
+ const [editingId,setEditingId]=useState<string|null>(null);
+ const [draft,setDraft]=useState<Record<string,string>>({});
  const load=useCallback(async()=>{
   setLoading(true);setError("");
   const {data:{user},error:authError}=await supabase.auth.getUser();
@@ -46,6 +48,37 @@ export default function AdminPage(){
   if(e)setError("Update failed: "+e.message);else setRows(v=>v.map(x=>x.id===item.id?{...x,...payload,status}:x));
   setBusy("");
  }
+ function startEdit(item:Opportunity){
+  setEditingId(item.id);
+  setDraft({
+   title:item.title||"",category:item.category||"other",country:item.country||"",location:item.location||"",
+   description:item.description||"",eligibility:item.eligibility||"",requirements:item.requirements||"",
+   benefit:item.benefit||"",source_name:item.source_name||"",source_url:item.source_url||"",
+   application_url:item.application_url||"",deadline_at:item.deadline_at?item.deadline_at.slice(0,10):"",
+   verification_evidence:item.verification_evidence||""
+  });
+  setError("");
+ }
+ async function saveEdit(item:Opportunity){
+  if(!draft.title?.trim()||!draft.description?.trim()||!draft.source_name?.trim()||!draft.source_url?.trim()||!draft.application_url?.trim()){
+   setError("Title, description, provider, official source URL and application URL are required.");return;
+  }
+  if(!/^https?:\\/\\//i.test(draft.source_url)||!/^https?:\\/\\//i.test(draft.application_url)){
+   setError("Both source and application links must start with https:// or http://.");return;
+  }
+  setBusy(item.id);setError("");
+  const payload={
+   title:draft.title.trim(),category:draft.category,country:draft.country.trim()||null,location:draft.location.trim()||null,
+   description:draft.description.trim(),eligibility:draft.eligibility.trim()||null,requirements:draft.requirements.trim()||null,
+   benefit:draft.benefit.trim()||null,source_name:draft.source_name.trim(),source_url:draft.source_url.trim(),
+   application_url:draft.application_url.trim(),deadline_at:draft.deadline_at?new Date(draft.deadline_at+"T23:59:59.000Z").toISOString():null,
+   verification_evidence:draft.verification_evidence.trim()||null,updated_at:new Date().toISOString()
+  };
+  const {error:e}=await supabase.from("opportunities").update(payload).eq("id",item.id);
+  if(e)setError("Save failed: "+e.message);
+  else {setRows(v=>v.map(x=>x.id===item.id?{...x,...payload}:x));setEditingId(null);setDraft({});}
+  setBusy("");
+ }
  async function updateStory(item:Story,status:"approved"|"rejected"){
   setBusy(item.id);setError("");
   const {error:e}=await supabase.from("success_stories").update({status}).eq("id",item.id);
@@ -68,6 +101,25 @@ export default function AdminPage(){
    <section style={panel}><h2 style={h2}>Opportunity review</h2><div style={controls}><select value={filter} onChange={e=>setFilter(e.target.value)} style={field}><option value="pending_review">Pending review</option><option value="verified">Verified</option><option value="rejected">Rejected</option><option value="expired">Expired</option><option value="all">All statuses</option></select><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search title, country, source…" style={field}/></div><p style={muted}>Review the provider, official source, application link, deadline and evidence before approving. Approval is blocked when evidence or links are missing.</p></section>
    {visible.map(item=><article key={item.id} style={panel}>
     <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><h3 style={h3}>{item.title}</h3><span style={pill}>{item.status.replace("_"," ")}</span></div>
+    {editingId===item.id?<section style={{...panel,margin:"12px 0",background:"#0b1219"}}>
+     <h4 style={h3}>Edit opportunity details</h4>
+     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:9}}>
+      <label style={labelStyle}>Title<input style={field} value={draft.title||""} onChange={e=>setDraft(v=>({...v,title:e.target.value}))}/></label>
+      <label style={labelStyle}>Category<select style={field} value={draft.category||"other"} onChange={e=>setDraft(v=>({...v,category:e.target.value}))}><option value="scholarship">Scholarship</option><option value="grant">Grant</option><option value="job">Job</option><option value="training">Training</option><option value="business_support">Business support</option><option value="other">Other</option></select></label>
+      <label style={labelStyle}>Country<input style={field} value={draft.country||""} onChange={e=>setDraft(v=>({...v,country:e.target.value}))}/></label>
+      <label style={labelStyle}>Location<input style={field} value={draft.location||""} onChange={e=>setDraft(v=>({...v,location:e.target.value}))}/></label>
+      <label style={labelStyle}>Provider / organisation<input style={field} value={draft.source_name||""} onChange={e=>setDraft(v=>({...v,source_name:e.target.value}))}/></label>
+      <label style={labelStyle}>Deadline<input type="date" style={field} value={draft.deadline_at||""} onChange={e=>setDraft(v=>({...v,deadline_at:e.target.value}))}/></label>
+      <label style={{...labelStyle,gridColumn:"1 / -1"}}>Description<textarea style={area} value={draft.description||""} onChange={e=>setDraft(v=>({...v,description:e.target.value}))}/></label>
+      <label style={{...labelStyle,gridColumn:"1 / -1"}}>Eligibility<textarea style={area} value={draft.eligibility||""} onChange={e=>setDraft(v=>({...v,eligibility:e.target.value}))}/></label>
+      <label style={{...labelStyle,gridColumn:"1 / -1"}}>Requirements<textarea style={area} value={draft.requirements||""} onChange={e=>setDraft(v=>({...v,requirements:e.target.value}))}/></label>
+      <label style={{...labelStyle,gridColumn:"1 / -1"}}>Benefits<textarea style={area} value={draft.benefit||""} onChange={e=>setDraft(v=>({...v,benefit:e.target.value}))}/></label>
+      <label style={{...labelStyle,gridColumn:"1 / -1"}}>Official source URL<input style={field} value={draft.source_url||""} onChange={e=>setDraft(v=>({...v,source_url:e.target.value}))}/></label>
+      <label style={{...labelStyle,gridColumn:"1 / -1"}}>Application URL<input style={field} value={draft.application_url||""} onChange={e=>setDraft(v=>({...v,application_url:e.target.value}))}/></label>
+      <label style={{...labelStyle,gridColumn:"1 / -1"}}>Verification evidence<textarea style={area} value={draft.verification_evidence||""} onChange={e=>setDraft(v=>({...v,verification_evidence:e.target.value}))}/></label>
+     </div>
+     <div style={actions}><button disabled={!!busy} style={approve} onClick={()=>void saveEdit(item)}>{busy===item.id?"Saving…":"Save changes"}</button><button disabled={!!busy} style={neutral} onClick={()=>{setEditingId(null);setDraft({});}}>Cancel</button></div>
+    </section>:<button style={neutral} disabled={!!busy} onClick={()=>startEdit(item)}>Edit details</button>}
     <p style={muted}>{item.category.replace("_"," ")} • {item.country||"Country not specified"} • {item.location||"Location not specified"}</p>
     <p style={bodyText}>{item.description}</p>
     {item.eligibility&&<p style={bodyText}><b>Eligibility:</b> {item.eligibility}</p>}
@@ -96,7 +148,9 @@ const muted:React.CSSProperties={fontSize:12,color:"#aeb8c0",lineHeight:1.7};
 const h2:React.CSSProperties={fontSize:19,margin:"0 0 12px"};
 const h3:React.CSSProperties={fontSize:17,margin:"0 0 8px"};
 const bodyText:React.CSSProperties={fontSize:13,lineHeight:1.65,color:"#d5dce1"};
-const field:React.CSSProperties={padding:11,borderRadius:9,border:"1px solid #685b3a",background:"#0b1219",color:"#fff",minWidth:0,flex:"1 1 220px"};
+const field:React.CSSProperties={padding:11,borderRadius:9,border:"1px solid #685b3a",background:"#0b1219",color:"#fff",minWidth:0,flex:"1 1 220px",width:"100%"};
+const area:React.CSSProperties={...field,minHeight:82,resize:"vertical",fontFamily:"inherit"};
+const labelStyle:React.CSSProperties={display:"flex",flexDirection:"column",gap:6,fontSize:12,color:"#e8cd8a",fontWeight:700};
 const controls:React.CSSProperties={display:"flex",gap:9,flexWrap:"wrap"};
 const actions:React.CSSProperties={display:"flex",gap:8,flexWrap:"wrap",marginTop:12};
 const link:React.CSSProperties={color:"#e8cd8a",fontSize:12,fontWeight:800,textDecoration:"none"};
