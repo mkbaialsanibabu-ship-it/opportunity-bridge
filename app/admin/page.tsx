@@ -105,7 +105,7 @@ export default function AdminPage(){
      <h4 style={h3}>Edit opportunity details</h4>
      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:9}}>
       <label style={labelStyle}>Title<input style={field} value={draft.title||""} onChange={e=>setDraft(v=>({...v,title:e.target.value}))}/></label>
-      <label style={labelStyle}>Category<select style={field} value={draft.category||"other"} onChange={e=>setDraft(v=>({...v,category:e.target.value}))}><option value="scholarship">Scholarship</option><option value="grant">Grant</option><option value="job">Job</option><option value="training">Training</option><option value="business_support">Business support</option><option value="other">Other</option></select></label>
+      <label style={labelStyle}>Category<select style={field} value={draft.category||"other"} onChange={e=>setDraft(v=>({...v,category:e.target.value}))}><option value="scholarship">Scholarship</option><option value="grant">Grant</option><option value="job">Job</option><option value="training">Training</option><option value="business_support">Business support</option><option value="online_earning">Online earning (surveys, tasks & rewards)</option><option value="other">Other</option></select></label>
       <label style={labelStyle}>Country<input style={field} value={draft.country||""} onChange={e=>setDraft(v=>({...v,country:e.target.value}))}/></label>
       <label style={labelStyle}>Location<input style={field} value={draft.location||""} onChange={e=>setDraft(v=>({...v,location:e.target.value}))}/></label>
       <label style={labelStyle}>Provider / organisation<input style={field} value={draft.source_name||""} onChange={e=>setDraft(v=>({...v,source_name:e.target.value}))}/></label>
