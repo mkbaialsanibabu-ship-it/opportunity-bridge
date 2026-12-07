@@ -63,7 +63,7 @@ export default function AdminPage(){
   if(!draft.title?.trim()||!draft.description?.trim()||!draft.source_name?.trim()||!draft.source_url?.trim()||!draft.application_url?.trim()){
    setError("Title, description, provider, official source URL and application URL are required.");return;
   }
-  if(!/^https?:\\/\\//i.test(draft.source_url)||!/^https?:\\/\\//i.test(draft.application_url)){
+  if(!/^https?:\/\//i.test(draft.source_url)||!/^https?:\/\//i.test(draft.application_url)){
    setError("Both source and application links must start with https:// or http://.");return;
   }
   setBusy(item.id);setError("");
