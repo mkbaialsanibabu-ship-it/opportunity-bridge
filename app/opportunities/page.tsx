@@ -338,26 +338,26 @@ export default function Opportunities() {
 
       <section style={{margin:"22px 0",padding:"20px",border:"1px solid rgba(212,175,55,.45)",borderRadius:18,background:"rgba(12,12,12,.72)"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}><Search size={24} color="#e8c75a"/><div><span className="eyebrow">SMART OPPORTUNITY FINDER</span><h2 style={{margin:"3px 0",fontSize:22}}>Find opportunities that match you</h2></div></div>
-        <p style={{margin:"0 0 14px",lineHeight:1.6}}>Use these details to match you with verified opportunities already listed in our directory. This free tool is available to everyone.</p>
+        <p style={{margin:"0 0 14px",lineHeight:1.6}}>Tell us your education level and what you need. Add your town, state or country if you want nearby matches. Location is optional, and this free tool is available to everyone.</p>
         <form onSubmit={runSmartFinder} style={{display:"grid",gap:10}}>
           <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>EDUCATION LEVEL
             <select required value={educationLevel} onChange={e=>setEducationLevel(e.target.value)} style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}>
               <option value="">Choose education level</option><option>Primary school</option><option>JSS / Junior secondary</option><option>SSCE / Senior secondary</option><option>OND / NCE</option><option>HND</option><option>Bachelor's degree</option><option>Master's degree</option><option>PhD</option><option>Vocational / Trade qualification</option><option>No formal education</option><option>Currently a student</option>
             </select>
           </label>
-          <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>TOWN / CITY
-            <input required maxLength={70} value={town} onChange={e=>{setTown(e.target.value);setSmartFinderSubmitted(false);}} placeholder="e.g. Maiduguri" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+          <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>TOWN / CITY (OPTIONAL)
+            <input maxLength={70} value={town} onChange={e=>{setTown(e.target.value);setSmartFinderSubmitted(false);}} placeholder="e.g. Maiduguri" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
           </label>
-          <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>STATE / REGION
-            <input required maxLength={70} value={stateName} onChange={e=>{setStateName(e.target.value);setSmartFinderSubmitted(false);}} placeholder="e.g. Borno" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+          <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>STATE / REGION (OPTIONAL)
+            <input maxLength={70} value={stateName} onChange={e=>{setStateName(e.target.value);setSmartFinderSubmitted(false);}} placeholder="e.g. Borno" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
           </label>
-          <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>COUNTRY
-            <input required maxLength={60} value={country} onChange={e=>{setCountry(e.target.value);setSmartFinderSubmitted(false);}} placeholder="e.g. Nigeria" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
+          <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>COUNTRY (OPTIONAL)
+            <input maxLength={60} value={country} onChange={e=>{setCountry(e.target.value);setSmartFinderSubmitted(false);}} placeholder="e.g. Nigeria" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
           </label>
           <label style={{display:"grid",gap:5,fontSize:12,color:"#e8d39e",fontWeight:800}}>WHAT WORK OR OPPORTUNITY ARE YOU LOOKING FOR?
             <input required maxLength={120} value={desiredWork} onChange={e=>{setDesiredWork(e.target.value);setSmartFinderSubmitted(false);}} placeholder="e.g. mechanic training, driving job, scholarship, business grant" style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}/>
           </label>
-          <button type="submit" disabled={!educationLevel || !town.trim() || !stateName.trim() || !country.trim() || !desiredWork.trim()} className="goldBtn" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8}}><Search size={16}/> Find my matches</button>
+          <button type="submit" disabled={!educationLevel || !desiredWork.trim()} className="goldBtn" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8}}><Search size={16}/> Find my matches</button>
         </form>
         {smartFinderSubmitted && <div style={{marginTop:16}}>
           <b style={{display:"block",marginBottom:10,color:"#f1d69a"}}>{smartMatches.length} matching verified {smartMatches.length===1?"opportunity":"opportunities"} found</b>
@@ -372,7 +372,7 @@ export default function Opportunities() {
               <a className="primary-btn" href={item.application_url} target="_blank" rel="noopener noreferrer">Official application <ExternalLink size={15}/></a>
             </article>)}</div>}
         </div>}
-        <p style={{fontSize:12,opacity:.75,margin:"12px 0 0"}}>Matches are selected from verified listings in OPPORTUNITY BRIDGE only. Always check eligibility and deadlines on the provider's official website. Never share BVN, OTP, PIN or passwords.</p>
+        <p style={{fontSize:12,opacity:.75,margin:"12px 0 0"}}>Matches are selected from verified listings in OPPORTUNITY BRIDGE only. Location details are optional; adding them can help prioritise nearby listings. Always check eligibility and deadlines on the provider's official website. Never share BVN, OTP, PIN or passwords.</p>
       </section>
 
       <span className="eyebrow">OPPORTUNITY BRIDGE DIRECTORY</span>
