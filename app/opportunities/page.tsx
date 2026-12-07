@@ -29,6 +29,20 @@ const icons: Record<string, typeof GraduationCap> = {
 };
 
 
+function deadlineStatus(value: string | null) {
+  if (!value) return "No deadline published";
+  const deadline = new Date(value);
+  if (Number.isNaN(deadline.getTime())) return "Check deadline on provider site";
+  const dueDay = new Date(deadline.getFullYear(), deadline.getMonth(), deadline.getDate());
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = Math.round((dueDay.getTime() - today.getTime()) / 86400000);
+  if (days < 0) return "Deadline may have passed — confirm with provider";
+  if (days === 0) return "Closes today";
+  if (days === 1) return "1 day left";
+  return days + " days left";
+}
+
 export default function Opportunities() {
   const [rows, setRows] = useState<Opportunity[]>([]);
   const [q, setQ] = useState("");
@@ -184,7 +198,7 @@ export default function Opportunities() {
   const freshOpportunities = rows.filter(x => {
     const stamp = x.published_at || x.created_at;
     return stamp ? now - new Date(stamp).getTime() <= 7 * 86400000 : false;
-  }).slice(0,4);
+  }).sort((a,b)=>new Date(b.published_at || b.created_at || 0).getTime()-new Date(a.published_at || a.created_at || 0).getTime()).slice(0,4);
   const closingSoon = rows.filter(x => {
     if (!x.deadline_at) return false;
     const days = new Date(x.deadline_at).getTime() - now;
@@ -306,7 +320,7 @@ export default function Opportunities() {
       </section>
       <section style={{margin:"22px 0",padding:18,border:"1px solid rgba(217,181,109,.3)",borderRadius:16,background:"rgba(12,18,25,.88)"}}>
         <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:12}}><Clock3 color="#e8c75a"/><div><span className="eyebrow">DON'T MISS OUT</span><h2 style={{fontSize:21,margin:"3px 0"}}>Closing Soon</h2></div></div>
-        {closingSoon.length ? <div style={{display:"grid",gap:9}}>{closingSoon.map(x=><article key={x.id} style={{padding:12,borderRadius:10,background:"rgba(255,255,255,.04)"}}><b>{x.title}</b><p style={{fontSize:12,color:"#e8c75a",margin:"5px 0 0"}}>Deadline: {new Date(x.deadline_at!).toLocaleDateString()}</p><a href={x.application_url} target="_blank" rel="noopener noreferrer" style={{fontSize:12,color:"#e8c75a",textDecoration:"underline"}}>Official application</a></article>)}</div> : <p style={{fontSize:13,color:"#a6b0ba",margin:0}}>No verified opportunities have a deadline within the next 14 days.</p>}
+        {closingSoon.length ? <div style={{display:"grid",gap:9}}>{closingSoon.map(x=><article key={x.id} style={{padding:12,borderRadius:10,background:"rgba(255,255,255,.04)"}}><b>{x.title}</b><p style={{fontSize:12,color:"#e8c75a",margin:"5px 0 0"}}>{deadlineStatus(x.deadline_at)} · Deadline: {new Date(x.deadline_at!).toLocaleDateString()}</p><a href={x.application_url} target="_blank" rel="noopener noreferrer" style={{fontSize:12,color:"#e8c75a",textDecoration:"underline"}}>Official application</a></article>)}</div> : <p style={{fontSize:13,color:"#a6b0ba",margin:0}}>No verified opportunities have a deadline within the next 14 days.</p>}
       </section>
       <section style={{margin:"22px 0",padding:18,border:"1px solid rgba(217,181,109,.3)",borderRadius:16,background:"rgba(12,18,25,.88)"}}>
         <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:12}}><TrendingUp color="#e8c75a"/><div><span className="eyebrow">MATCHED TO YOUR ACTIVITY</span><h2 style={{fontSize:21,margin:"3px 0"}}>Recommended Opportunities</h2></div></div>
@@ -389,7 +403,7 @@ export default function Opportunities() {
           <h2>{x.title}</h2><p>{x.description}</p>
           {x.eligibility && <p><b>Eligibility:</b> {x.eligibility}</p>}
           {x.benefit && <p><b>Benefit:</b> {x.benefit}</p>}
-          {x.deadline_at && <p><b>Deadline:</b> {new Date(x.deadline_at).toLocaleDateString()}</p>}
+          {x.deadline_at && <p><b>Deadline:</b> {new Date(x.deadline_at).toLocaleDateString()} <span style={{display:"inline-block",marginLeft:5,padding:"3px 7px",borderRadius:999,background:"rgba(217,181,109,.13)",color:"#f1d69a",fontSize:11,fontWeight:800}}>{deadlineStatus(x.deadline_at)}</span></p>}
           <span className="review"><ShieldCheck size={14}/> Verified source: {x.source_name}</span>
           <button type="button" onClick={()=>saveApplication(x.id)} disabled={savingId===x.id || applications.some(a=>a.opportunity_id===x.id)} style={{width:"100%",marginTop:10,padding:"11px 13px",borderRadius:8,border:"1px solid rgba(217,181,109,.5)",background:"rgba(217,181,109,.08)",color:"#f1d69a",fontWeight:700,fontSize:12,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>{savingId===x.id ? "Saving..." : applications.some(a=>a.opportunity_id===x.id) ? "Saved to My Applications" : <><BookmarkCheck size={15}/> Save to My Applications</>}</button>
           <a className="primary-btn" href={x.application_url} target="_blank" rel="noopener noreferrer">Official application <ExternalLink size={15}/></a>
