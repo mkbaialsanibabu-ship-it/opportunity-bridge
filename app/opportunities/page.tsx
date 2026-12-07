@@ -48,6 +48,7 @@ export default function Opportunities() {
   const [rows, setRows] = useState<Opportunity[]>([]);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
+  const [sortBy, setSortBy] = useState("deadline");
   const [region, setRegion] = useState("All regions");
   const [countryFilter, setCountryFilter] = useState("All countries");
   const [loading, setLoading] = useState(true);
@@ -147,6 +148,20 @@ export default function Opportunities() {
     const countryMatch = countryFilter === "All countries" || (x.country || "").trim().toLowerCase() === countryFilter.toLowerCase();
     return countryMatch && regionMatch && (cat === "All" || x.category === cat) && haystack.includes(q.toLowerCase());
   }), [rows, q, cat, region, countryFilter]);
+
+  const sortedFiltered = useMemo(() => {
+    const items = [...filtered];
+    if (sortBy === "newest") {
+      return items.sort((a, b) => new Date(b.published_at || b.created_at || 0).getTime() - new Date(a.published_at || a.created_at || 0).getTime());
+    }
+    if (sortBy === "title") return items.sort((a, b) => a.title.localeCompare(b.title));
+    return items.sort((a, b) => {
+      if (!a.deadline_at && !b.deadline_at) return 0;
+      if (!a.deadline_at) return 1;
+      if (!b.deadline_at) return -1;
+      return new Date(a.deadline_at).getTime() - new Date(b.deadline_at).getTime();
+    });
+  }, [filtered, sortBy]);
 
   const smartMatches = useMemo(() => {
     if (!smartFinderSubmitted) return [];
@@ -407,10 +422,19 @@ export default function Opportunities() {
       <div className="dirSearch"><Search/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search by title, category or region"/></div>
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,240px),1fr))",gap:10,margin:"12px 0"}}><label style={{display:"grid",gap:5,fontSize:11,color:"#e8d39e",fontWeight:800}}>FILTER BY COUNTRY<select aria-label="Filter opportunities by country" value={countryFilter} onChange={e=>setCountryFilter(e.target.value)} style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}><option>All countries</option>{availableCountries.map(country=><option key={country} value={country}>{country}</option>)}</select></label><label style={{display:"grid",gap:5,fontSize:11,color:"#e8d39e",fontWeight:800}}>FILTER BY REGION / NIGERIAN STATE<select aria-label="Filter by region or Nigerian state" value={region} onChange={e=>setRegion(e.target.value)} style={{width:"100%",padding:12,borderRadius:10,border:"1px solid #806b36",background:"#171717",color:"white"}}><option>All regions</option><option>Global</option><option>Africa</option><option>Nigeria</option><optgroup label="Nigeria • 36 States and FCT">{states.map(s=><option key={s} value={s}>{s}</option>)}</optgroup></select></label></div>
       <div className="filters">{categories.map(x=><button className={cat===x.value?"active":""} onClick={()=>setCat(x.value)} key={x.value}>{x.label}</button>)}</div>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap",margin:"12px 0"}}>
+        <span style={{fontSize:12,color:"#aeb8c0"}}>{sortedFiltered.length} verified {sortedFiltered.length===1?"opportunity":"opportunities"} found</span>
+        <label style={{display:"flex",alignItems:"center",gap:8,fontSize:11,color:"#e8d39e",fontWeight:800}}>SORT BY
+          <select aria-label="Sort opportunities" value={sortBy} onChange={e=>setSortBy(e.target.value)} style={{padding:"9px 11px",borderRadius:9,border:"1px solid #806b36",background:"#171717",color:"white"}}>
+            <option value="deadline">Nearest deadline</option><option value="newest">Newest first</option><option value="title">Title A–Z</option>
+          </select>
+        </label>
+        <button type="button" onClick={()=>{setQ("");setCat("All");setRegion("All regions");setCountryFilter("All countries");setSortBy("deadline");}} style={{padding:"9px 12px",borderRadius:9,border:"1px solid rgba(217,181,109,.4)",background:"transparent",color:"#f1d69a",fontSize:11,fontWeight:800}}>Clear filters</button>
+      </div>
       {loading ? <p className="dirNote">Loading verified opportunities...</p> :
         error ? <p className="dirNote" role="alert">{error}</p> :
-        filtered.length === 0 ? <section className="emptyState"><ShieldCheck size={30}/><h2>No verified opportunities listed yet</h2><p>We will show listings here only after their source and application details have been checked. Please check again soon.</p></section> :
-        <div className="listingGrid">{filtered.map(x=>{const Icon=icons[x.category] ?? Sparkles;return <article className="listing" key={x.id}>
+        sortedFiltered.length === 0 ? <section className="emptyState"><ShieldCheck size={30}/><h2>No verified opportunities listed yet</h2><p>We will show listings here only after their source and application details have been checked. Please check again soon.</p></section> :
+        <div className="listingGrid">{sortedFiltered.map(x=>{const Icon=icons[x.category] ?? Sparkles;return <article className="listing" key={x.id}>
           <div className="listingIcon"><Icon/></div><span className="region"><Globe2 size={13}/>{[x.location,x.country].filter(Boolean).join(", ") || "Global"}</span>
           <h2>{x.title}</h2><p>{x.description}</p>
           {x.eligibility && <p><b>Eligibility:</b> {x.eligibility}</p>}
