@@ -11,10 +11,10 @@ import {
 import { supabase } from "@/lib/supabase";
 
 const categories = [
-  { icon: GraduationCap, title: "Scholarships", hausa: "Tallafin karatu", desc: "Study support, scholarships and education programmes.", tag: "EDUCATION" },
-  { icon: HandCoins, title: "Grants & funding", hausa: "Tallafin kuɗi", desc: "Funding opportunities for individuals and small businesses.", tag: "FUNDING" },
-  { icon: BriefcaseBusiness, title: "Jobs", hausa: "Ayyukan yi", desc: "Job openings and career opportunities from listed providers.", tag: "CAREERS" },
-  { icon: BookOpenCheck, title: "Free training", hausa: "Horarwa kyauta", desc: "Skills training, apprenticeships and learning programmes.", tag: "SKILLS" },
+  { icon: GraduationCap, title: "Scholarships", desc: "Study support, scholarships and education programmes.", tag: "EDUCATION" },
+  { icon: HandCoins, title: "Grants & funding", desc: "Funding opportunities for individuals and small businesses.", tag: "FUNDING" },
+  { icon: BriefcaseBusiness, title: "Jobs", desc: "Job openings and career opportunities from listed providers.", tag: "CAREERS" },
+  { icon: BookOpenCheck, title: "Free training", desc: "Skills training, apprenticeships and learning programmes.", tag: "SKILLS" },
 ];
 
 export default function Home() {
@@ -133,7 +133,6 @@ export default function Home() {
               <span className="category-icon"><Icon size={24}/></span>
               <h3>{item.title}</h3>
               <p>{item.desc}</p>
-              <span style={{display:"block",fontSize:10,color:"#d9b56d",marginTop:8}}>{item.hausa}</span>
               <span aria-hidden="true">↗</span>
             </button>;
           })}
@@ -208,10 +207,10 @@ export default function Home() {
             <p>Check the provider's official website, eligibility rules and closing date before applying.</p>
             <p>Listings can change or close. We cannot guarantee employment, funding, admission or approval.</p>
             <div className="warning-divider"/>
-            <h3>GARGADI A HAUSA</h3>
-            <p className="hausa-warning"><b>Kada ka ba kowa BVN, OTP, PIN ko kalmar sirrin bankinka ko email.</b> Kada ka biya mutum don ya tabbatar maka da aiki ko tallafi. Ka tabbatar da kowace dama a shafin hukuma. Ba mu da tabbacin samun aiki ko kuɗin tallafi.</p>
+            <h3>SAFETY WARNING</h3>
+            <p><b>Never share your BVN, OTP, PIN, bank password or email password.</b> Never pay anyone who promises to secure a job or grant for you. Verify every opportunity on the official provider website. We cannot guarantee jobs, funding or selection.</p>
           </div>
-          <label className="accept-line"><input type="checkbox" checked={warningAccepted} onChange={e=>setWarningAccepted(e.target.checked)}/> Na karanta kuma na fahimci wannan gargadi / I understand.</label>
+          <label className="accept-line"><input type="checkbox" checked={warningAccepted} onChange={e=>setWarningAccepted(e.target.checked)}/> I have read and understood this safety warning.</label>
           {message && <p role="alert" className="authMessage">{message}</p>}
           <button className="goldBtn warning-button" disabled={!warningAccepted || busy} onClick={continueWithGoogle}>{busy ? "Connecting to Google..." : "Na fahimta — ci gaba da Google"} <ArrowRight size={16}/></button>
           <button type="button" onClick={()=>setWarningOpen(false)} style={{width:"100%",marginTop:10,padding:11,border:"1px solid rgba(255,255,255,.13)",borderRadius:9,background:"transparent",color:"#c4cdd5"}}>Not now</button>
