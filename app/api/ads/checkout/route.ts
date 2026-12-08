@@ -1,7 +1,7 @@
 import { NextRequest,NextResponse } from "next/server";
 import { getAdminClient,getAuthenticatedUser } from "@/lib/server/membership";
 export const runtime="nodejs";
-const packages={basic:{amount:300,days:0,minutes:30},standard:{amount:7500,days:7,minutes:null},premium:{amount:15000,days:14,minutes:null},featured:{amount:30000,days:30,minutes:null}} as const;
+const packages={test:{amount:300,days:0,minutes:30},basic:{amount:3000,days:3,minutes:null},standard:{amount:7500,days:7,minutes:null},premium:{amount:15000,days:14,minutes:null},featured:{amount:30000,days:30,minutes:null}} as const;
 type PackageKey=keyof typeof packages;
 export async function POST(request:NextRequest){
  try{
