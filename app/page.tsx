@@ -84,6 +84,7 @@ export default function Home() {
             <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a>
             <a href="#safety" onClick={() => setMenuOpen(false)}>Safety</a>
             <Link href="/pricing" onClick={() => setMenuOpen(false)}>Membership</Link>
+            <Link href="/advertise" onClick={() => setMenuOpen(false)}>Advertise</Link>
             <button className="nav-login" onClick={() => { setMenuOpen(false); begin(); }}>Sign in <ArrowRight size={15}/></button>
           </nav>
         </div>
