@@ -1,7 +1,7 @@
 import { NextRequest,NextResponse } from "next/server";
 import { getAdminClient,getAuthenticatedUser } from "@/lib/server/membership";
 export const runtime="nodejs";
-const packages={basic:{amount:3000,days:3},standard:{amount:7500,days:7},premium:{amount:15000,days:14},featured:{amount:30000,days:30}} as const;
+const packages={basic:{amount:300,days:0,minutes:30},standard:{amount:7500,days:7,minutes:null},premium:{amount:15000,days:14,minutes:null},featured:{amount:30000,days:30,minutes:null}} as const;
 type PackageKey=keyof typeof packages;
 export async function POST(request:NextRequest){
  try{
@@ -21,7 +21,7 @@ export async function POST(request:NextRequest){
   const {data:ad,error:adError}=await admin.from("advertisements").insert({
    user_id:user.id,business_name:body.businessName.trim(),contact_name:body.contactName.trim(),
    contact_email:user.email,whatsapp:body.whatsapp.trim(),title:body.title.trim(),description:body.description.trim(),
-   website_url:websiteUrl,image_path:imagePath,package_key:key,amount_ngn:selected.amount,duration_days:selected.days,status:"awaiting_payment"
+   website_url:websiteUrl,image_path:imagePath,package_key:key,amount_ngn:selected.amount,duration_days:selected.days,duration_minutes:selected.minutes,status:"awaiting_payment"
   }).select("id").single();
   if(adError)throw adError;
   const {error:payError}=await admin.from("advertisement_payments").insert({advertisement_id:ad.id,user_id:user.id,tx_ref:txRef,amount_ngn:selected.amount,status:"pending"});
