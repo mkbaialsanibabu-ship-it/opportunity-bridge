@@ -23,11 +23,11 @@ export async function PATCH(request:NextRequest){
  try{
   const body=await request.json(),id=body.id,status=body.status;
   if(typeof id!=="string"||!["approved","rejected"].includes(status))return NextResponse.json({error:"Invalid moderation request."},{status:400});
-  const {data:ad,error}=await auth.admin.from("advertisements").select("id,status,duration_days,business_name,title,description,website_url,whatsapp,image_path,package_key").eq("id",id).maybeSingle();
+  const {data:ad,error}=await auth.admin.from("advertisements").select("id,status,duration_days,duration_minutes,business_name,title,description,website_url,whatsapp,image_path,package_key").eq("id",id).maybeSingle();
   if(error||!ad)return NextResponse.json({error:"Advertisement not found."},{status:404});
   if(ad.status!=="pending_review")return NextResponse.json({error:"Only paid advertisements awaiting review can be moderated."},{status:409});
   const now=new Date(),patch:any={status,updated_at:now.toISOString()};
-  if(status==="approved"){patch.starts_at=now.toISOString();patch.ends_at=new Date(now.getTime()+ad.duration_days*86400000).toISOString();}
+  if(status==="approved"){patch.starts_at=now.toISOString();const durationMs=ad.duration_minutes?ad.duration_minutes*60000:ad.duration_days*86400000;patch.ends_at=new Date(now.getTime()+durationMs).toISOString();}
   const {error:updateError}=await auth.admin.from("advertisements").update(patch).eq("id",id).eq("status","pending_review");
   if(updateError)throw updateError;
   if(status==="approved"){
