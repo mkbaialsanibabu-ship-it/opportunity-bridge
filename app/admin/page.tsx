@@ -14,7 +14,7 @@ type Story = {id:string;display_name:string;outcome:string;story:string;status:s
 
 export default function AdminPage(){
  const [allowed,setAllowed]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState("");
- const [rows,setRows]=useState<Opportunity[]>([]),[stories,setStories]=useState<Story[]>([]);
+ const [rows,setRows]=useState<Opportunity[]>([]),[stories,setStories]=useState<Story[]>([]),[userCount,setUserCount]=useState<number|null>(null),[userCountError,setUserCountError]=useState("");
  const [busy,setBusy]=useState(""),[tab,setTab]=useState<"opportunities"|"stories">("opportunities"),[filter,setFilter]=useState("pending_review"),[query,setQuery]=useState("");
  const [editingId,setEditingId]=useState<string|null>(null);
  const [draft,setDraft]=useState<Record<string,string>>({});
@@ -25,7 +25,7 @@ export default function AdminPage(){
   const {data:admin,error:adminError}=await supabase.from("admin_users").select("user_id,email").eq("user_id",user.id).maybeSingle();
   if(adminError||!admin){setError("Access denied. This account is not authorised as an administrator.");setLoading(false);return;}
   setAllowed(true);
-  const [o,s]=await Promise.all([
+  const {data:{session}}=await supabase.auth.getSession();\n  if(session?.access_token){\n   const countResponse=await fetch("/api/admin/user-count",{headers:{Authorization:`Bearer ${session.access_token}`},cache:"no-store"});\n   const countResult=await countResponse.json().catch(()=>({}));\n   if(countResponse.ok&&typeof countResult.count==="number"){setUserCount(countResult.count);setUserCountError("");}\n   else {setUserCount(null);setUserCountError(countResult.error||"Unable to load user count.");}\n  }\n  const [o,s]=await Promise.all([
    supabase.from("opportunities").select("*").order("created_at",{ascending:false}).limit(500),
    supabase.from("success_stories").select("*").order("created_at",{ascending:false}).limit(200)
   ]);
@@ -94,7 +94,7 @@ export default function AdminPage(){
    <div><span style={eyebrow}>OPPORTUNITY BRIDGE • CONTROL ROOM</span><h1 style={{fontSize:32,margin:"8px 0"}}>Admin Dashboard</h1><p style={muted}>Signed in as Mkbaialsanibabu@gmail.com • Secure review workspace</p></div>
    <Link href="/opportunities" style={link}>← Public dashboard</Link>
   </header>
-  <div style={stats}><div style={panel}><b>{rows.filter(x=>x.status==="pending_review").length}</b><small>Pending opportunities</small></div><div style={panel}><b>{rows.filter(x=>x.status==="verified").length}</b><small>Verified opportunities</small></div><div style={panel}><b>{pendingStories.length}</b><small>Stories awaiting review</small></div></div>
+  <div style={stats}><div style={panel}><b>{userCount===null?"—":userCount.toLocaleString()}</b><small>Total registered users</small>{userCountError&&<small style={{color:"#ffb6b6"}}>{userCountError}</small>}</div><div style={panel}><b>{rows.filter(x=>x.status==="pending_review").length}</b><small>Pending opportunities</small></div><div style={panel}><b>{rows.filter(x=>x.status==="verified").length}</b><small>Verified opportunities</small></div><div style={panel}><b>{pendingStories.length}</b><small>Stories awaiting review</small></div></div>
   <nav style={{display:"flex",gap:8,flexWrap:"wrap",margin:"18px 0"}}><button style={tab=== "opportunities"?activeTab:tabStyle} onClick={()=>setTab("opportunities")}>Opportunities</button><button style={tab==="stories"?activeTab:tabStyle} onClick={()=>setTab("stories")}>Success stories</button><button style={tabStyle} onClick={()=>void load()}>Refresh</button></nav>
   {error&&<p role="alert" style={errorStyle}>{error}</p>}
   {tab==="opportunities"?<>
