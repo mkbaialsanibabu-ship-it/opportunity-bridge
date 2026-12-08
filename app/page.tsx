@@ -207,10 +207,10 @@ export default function Home() {
             <p>Check the provider's official website, eligibility rules and closing date before applying.</p>
             <p>Listings can change or close. We cannot guarantee employment, funding, admission or approval.</p>
             <div className="warning-divider"/>
-            <h3>SAFETY WARNING</h3>
-            <p><b>Never share your BVN, OTP, PIN, bank password or email password.</b> Never pay anyone who promises to secure a job or grant for you. Verify every opportunity on the official provider website. We cannot guarantee jobs, funding or selection.</p>
+            <h3>GARGADI A HAUSA</h3>
+            <p><b>Kada ka ba kowa BVN, OTP, PIN ko kalmar sirrin bankinka ko email.</b> Kada ka biya mutum don ya tabbatar maka da aiki ko tallafi. Ka tabbatar da kowace dama a shafin hukuma. Ba mu da tabbacin samun aiki ko kuɗin tallafi.</p>
           </div>
-          <label className="accept-line"><input type="checkbox" checked={warningAccepted} onChange={e=>setWarningAccepted(e.target.checked)}/> I have read and understood this safety warning.</label>
+          <label className="accept-line"><input type="checkbox" checked={warningAccepted} onChange={e=>setWarningAccepted(e.target.checked)}/> Na karanta kuma na fahimci wannan gargadi / I understand.</label>
           {message && <p role="alert" className="authMessage">{message}</p>}
           <button className="goldBtn warning-button" disabled={!warningAccepted || busy} onClick={continueWithGoogle}>{busy ? "Connecting to Google..." : "Na fahimta — ci gaba da Google"} <ArrowRight size={16}/></button>
           <button type="button" onClick={()=>setWarningOpen(false)} style={{width:"100%",marginTop:10,padding:11,border:"1px solid rgba(255,255,255,.13)",borderRadius:9,background:"transparent",color:"#c4cdd5"}}>Not now</button>
