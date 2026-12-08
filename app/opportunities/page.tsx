@@ -7,6 +7,8 @@ import AuthProfile from "@/app/components/AuthProfile";
 
 type Application = { id: string; opportunity_id: string; status: string; applied_at: string | null; notes: string | null; updated_at: string; opportunities: { title: string; category: string; application_url: string; deadline_at: string | null } | null; };
 
+type PublicAd = { id:string; business_name:string; title:string; description:string; website_url:string|null; whatsapp:string; image_path:string|null; package_key:string; ends_at:string };
+
 type Opportunity = {
   id: string; title: string; category: string; country: string | null; published_at?: string | null; created_at?: string;
   location: string | null; description: string; eligibility: string | null;
@@ -46,6 +48,7 @@ function deadlineStatus(value: string | null) {
 
 export default function Opportunities() {
   const [rows, setRows] = useState<Opportunity[]>([]);
+  const [advertisements, setAdvertisements] = useState<PublicAd[]>([]);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
   const [sortBy, setSortBy] = useState("deadline");
@@ -79,6 +82,8 @@ export default function Opportunities() {
       if (active) setApplications((applicationData ?? []) as unknown as Application[]);
       const { data: storyData } = await supabase.from("success_stories").select("id,display_name,story,outcome,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(6);
       if (active) setSuccessStories((storyData ?? []) as typeof successStories);
+      const { data: adData } = await supabase.from("advertisements").select("id,business_name,title,description,website_url,whatsapp,image_path,package_key,ends_at").eq("status","approved").lte("starts_at",new Date().toISOString()).gt("ends_at",new Date().toISOString()).order("package_key",{ascending:false}).limit(6);
+      if (active) setAdvertisements((adData ?? []) as PublicAd[]);
       const { data, error } = await supabase
         .from("opportunities")
         .select("id,title,category,country,location,description,eligibility,benefit,source_name,application_url,deadline_at,region_scope,published_at,created_at")
@@ -416,6 +421,11 @@ export default function Opportunities() {
         <p style={{fontSize:12,opacity:.75,margin:"12px 0 0"}}>Matches are selected from verified listings in OPPORTUNITY BRIDGE only. Location details are optional; adding them can help prioritise nearby listings. Always check eligibility and deadlines on the provider's official website. Never share BVN, OTP, PIN or passwords.</p>
       </section>
 
+
+      {advertisements.length > 0 && <section style={{margin:"24px 0",padding:18,border:"1px solid rgba(217,181,109,.4)",borderRadius:17,background:"linear-gradient(135deg,rgba(76,57,27,.28),rgba(12,18,25,.96))"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap",marginBottom:12}}><div><span className="eyebrow">SPONSORED</span><h2 style={{fontSize:22,margin:"4px 0"}}>Featured promotions</h2></div><a href="/advertise" style={{color:"#f1d69a",fontSize:12,fontWeight:900}}>Advertise with us →</a></div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,230px),1fr))",gap:11}}>{advertisements.map(ad=>{const media=ad.image_path?supabase.storage.from("advertisement-media").getPublicUrl(ad.image_path).data.publicUrl:null;return <article key={ad.id} style={{padding:13,borderRadius:12,background:"rgba(255,255,255,.045)",border:"1px solid rgba(255,255,255,.08)"}}>{media&&<img src={media} alt={ad.business_name+" promotion"} loading="lazy" style={{width:"100%",maxHeight:165,objectFit:"cover",borderRadius:9,marginBottom:9}}/>}<small style={{color:"#e8c75a",fontWeight:900,letterSpacing:".1em"}}>SPONSORED · {ad.business_name}</small><h3 style={{fontSize:16,margin:"7px 0"}}>{ad.title}</h3><p style={{fontSize:12,lineHeight:1.6,color:"#c6ced4"}}>{ad.description}</p><div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{ad.website_url&&<a href={ad.website_url} target="_blank" rel="noopener noreferrer" style={{fontSize:12,color:"#f1d69a",fontWeight:800}}>Visit website ↗</a>}<a href={"https://wa.me/"+ad.whatsapp.replace(/[^0-9]/g,"")} target="_blank" rel="noopener noreferrer" style={{fontSize:12,color:"#9de0b6",fontWeight:800}}>WhatsApp contact ↗</a></div></article>})}</div>
+      </section>}
       <span className="eyebrow">OPPORTUNITY BRIDGE DIRECTORY</span>
       <h1>Explore opportunities</h1>
       <p>Discover verified scholarships, grants, jobs, free training, business support and online earning platforms from official sources worldwide, across Africa and throughout Nigeria.</p>
