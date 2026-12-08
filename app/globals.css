@@ -27,3 +27,68 @@
 @media(max-width:1050px){.directory{width:calc(100% - 40px)}.directory .listingGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
 @media(max-width:640px){.directory{width:calc(100% - 28px);padding-top:12px}.directory .listingGrid{grid-template-columns:minmax(0,1fr);gap:14px}.directory .listing{padding:18px}.directory .listing h2{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.directory .listing{transition:none}.directory .listing:hover{transform:none}}
+
+
+/* OPPORTUNITY BRIDGE — refined product system, responsive spacing and controls */
+.directory{
+  --ob-surface:#101923;--ob-surface-2:#14212c;--ob-gold:#e1bd72;--ob-gold-soft:#f4dfae;
+  width:min(1440px,calc(100% - 64px));max-width:1440px;padding:28px 0 92px;
+  color:#f5f7f8;font-family:'DM Sans',sans-serif;
+}
+.directory h1,.directory h2,.directory h3{font-family:'Manrope',sans-serif;letter-spacing:-.035em}
+.directory>.eyebrow{margin:34px 0 10px}
+.directory>h1{font-size:clamp(28px,4vw,42px);line-height:1.12;margin:8px 0 10px;letter-spacing:-1.4px}
+.directory>p{max-width:760px;color:#b9c4cc;font-size:14px;line-height:1.8;margin-bottom:18px}
+.directory .ob-hero{padding:clamp(22px,3vw,38px)!important;border-radius:22px!important;box-shadow:0 18px 50px rgba(0,0,0,.22);border-color:rgba(225,189,114,.28)!important}
+.directory .ob-hero h1{letter-spacing:-1.5px}
+.directory .directoryTop h2{font-size:22px!important}
+.directory .accountBar{border-radius:15px;background:linear-gradient(145deg,#152330,#0d151d);border-color:rgba(225,189,114,.28);padding:12px 14px}
+.directory .accountLogout,.directory button,.directory select,.directory input{transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
+.directory button:focus-visible,.directory a:focus-visible,.directory input:focus-visible,.directory select:focus-visible{outline:3px solid rgba(225,189,114,.55);outline-offset:3px}
+.directory .dirSearch{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:58px;border:1px solid rgba(225,189,114,.35);border-radius:14px;background:#101923;box-shadow:0 8px 25px rgba(0,0,0,.14)}
+.directory .dirSearch:focus-within{border-color:#e1bd72;box-shadow:0 0 0 4px rgba(225,189,114,.1)}
+.directory .dirSearch input{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:#f6f7f8!important;font:500 14px 'DM Sans',sans-serif!important;padding:14px 0!important;box-shadow:none!important}
+.directory .dirSearch input::placeholder{color:#8997a3}
+.directory .filters{gap:8px;margin:16px 0 20px}
+.directory .filters button{border:1px solid rgba(225,189,114,.22);background:#111c26;color:#c7d0d7;font-size:12px;font-weight:700;border-radius:999px;padding:10px 15px;min-height:42px}
+.directory .filters button:hover{border-color:rgba(225,189,114,.65);color:#f4dfae;background:#1a2935}
+.directory .filters button.active{background:linear-gradient(135deg,#f0d493,#c99b4d);border-color:#f0d493;color:#17130b;box-shadow:0 5px 18px rgba(201,155,77,.16)}
+.directory label{line-height:1.4}
+.directory select{min-height:44px;border:1px solid rgba(225,189,114,.3)!important;border-radius:11px!important;background:#111c26!important;color:#f5f7f8!important;padding:10px 13px!important;font:600 12px 'DM Sans',sans-serif!important}
+.directory select:focus{border-color:#e1bd72!important;box-shadow:0 0 0 3px rgba(225,189,114,.1)}
+.directory .listingGrid{gap:18px;margin-top:18px}
+.directory .listing{padding:22px;border-radius:18px;border-color:rgba(225,189,114,.2);background:linear-gradient(155deg,#14212c,#0c141c);box-shadow:0 10px 30px rgba(0,0,0,.16)}
+.directory .listing:hover{border-color:rgba(225,189,114,.58);box-shadow:0 18px 38px rgba(0,0,0,.25)}
+.directory .listingIcon{width:50px;height:50px;border-radius:14px;background:rgba(225,189,114,.12);color:#e7c77f}
+.directory .listing .region,.directory .listing .review{display:flex;align-items:center;gap:7px;color:#9fceb7;font-size:11px;line-height:1.5}
+.directory .listing h2{font-size:19px;line-height:1.35;color:#f5f7f8}
+.directory .listing p{font-size:13px;line-height:1.75;color:#bdc8d0}
+.directory .listing p b{color:#f1d69a}
+.directory .listing button{min-height:43px;border-radius:10px!important;font-weight:800!important}
+.directory .listing button:hover{background:rgba(225,189,114,.16)!important;border-color:#e1bd72!important}
+.directory .listing .primary-btn{min-height:46px;border-radius:10px;background:linear-gradient(135deg,#f0d493,#c99b4d);color:#17130b;box-shadow:0 7px 20px rgba(201,155,77,.12)}
+.directory .listing .primary-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.directory .emptyState{padding:36px 22px;border:1px dashed rgba(225,189,114,.3);border-radius:18px;background:rgba(16,25,35,.7);text-align:center}
+.directory .emptyState h2{font-size:21px}
+.directory .emptyState p,.directory .dirNote{color:#9eabb5;font-size:12px;line-height:1.75}
+.directory .dirNote{margin:24px 0 0}
+.directory section[aria-label="Advertise your business"]{box-shadow:0 12px 30px rgba(0,0,0,.22)!important}
+.directory a:hover{text-decoration:none}
+.directory a[aria-label="Advertise your business now"]{min-height:52px!important;border-radius:14px!important;box-shadow:0 8px 28px rgba(0,0,0,.45)!important}
+.directory>section[role="note"],.directory>section[style*="PERSONAL TRACKER"],.directory>section[style*="STAY AHEAD"]{border-radius:18px!important}
+@media(max-width:1050px){.directory{width:calc(100% - 42px)}.directory .listingGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}}
+@media(max-width:640px){
+ .directory{width:calc(100% - 28px);padding:14px 0 92px}
+ .directory .ob-hero{padding:20px 16px!important;border-radius:17px!important}
+ .directory .ob-hero h1{font-size:29px!important}
+ .directory .directoryTop{margin-bottom:12px}
+ .directory .listingGrid{grid-template-columns:1fr;gap:13px}
+ .directory .listing{padding:18px;border-radius:15px}
+ .directory .listing h2{font-size:18px}
+ .directory .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .directory .filters button{width:100%;padding:9px 8px;font-size:11px;white-space:normal;line-height:1.3}
+ .directory .dirSearch{min-height:54px;padding:0 12px}
+ .directory>section[role="note"]{padding:14px!important}
+ .directory a[aria-label="Advertise your business now"]{font-size:12px!important;min-height:49px!important}
+}
+@media(prefers-reduced-motion:reduce){.directory *{scroll-behavior:auto!important;transition:none!important}}
