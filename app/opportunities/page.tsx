@@ -332,6 +332,9 @@ export default function Opportunities() {
         </ul>
         <div style={{borderTop:"1px solid rgba(240,177,92,.2)",paddingTop:10,color:"#f0d9ae",fontSize:12,lineHeight:1.8}}>
           <b>SAFETY WARNING:</b> Never share your BVN, OTP, PIN, password or bank card details. Never pay anyone who promises to secure a job, grant or scholarship. Always verify opportunities on the official provider website. OPPORTUNITY BRIDGE is an independent information directory, not a government agency, and does not guarantee jobs, funding or selection.
+          <div style={{borderTop:"1px solid rgba(240,177,92,.16)",marginTop:10,paddingTop:10}}>
+            <b>GARGADI A HAUSA:</b> Kada ka ba kowa BVN, OTP, PIN ko kalmar sirrin bankinka ko email. Kada ka biya mutum don ya tabbatar maka da aiki ko tallafi. Ka tabbatar da kowace dama a shafin hukuma. Ba mu da tabbacin samun aiki ko kuɗin tallafi.
+          </div>
         </div>
       </section>
       <section style={{margin:"20px 0 26px",padding:18,border:"1px solid rgba(217,181,109,.38)",borderRadius:16,background:"linear-gradient(145deg,rgba(20,29,38,.96),rgba(10,16,22,.96))"}}>
