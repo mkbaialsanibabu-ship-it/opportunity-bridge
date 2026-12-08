@@ -98,6 +98,7 @@ export default function Home() {
           <div className="hero-actions">
             <button className="primary-btn" onClick={begin}>Explore opportunities <ArrowRight size={17}/></button>
             <a className="text-btn" href="#how-it-works">See how it works <span>↗</span></a>
+            <Link className="outline-btn" href="/advertise">Advertise from ₦300 <ArrowRight size={16}/></Link>
           </div>
           <div className="trust-row">
             <span><ShieldCheck size={15}/> Safety-first guidance</span>
