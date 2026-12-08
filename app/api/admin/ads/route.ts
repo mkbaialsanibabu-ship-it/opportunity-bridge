@@ -23,13 +23,24 @@ export async function PATCH(request:NextRequest){
  try{
   const body=await request.json(),id=body.id,status=body.status;
   if(typeof id!=="string"||!["approved","rejected"].includes(status))return NextResponse.json({error:"Invalid moderation request."},{status:400});
-  const {data:ad,error}=await auth.admin.from("advertisements").select("id,status,duration_days").eq("id",id).maybeSingle();
+  const {data:ad,error}=await auth.admin.from("advertisements").select("id,status,duration_days,business_name,title,description,website_url,whatsapp,image_path,package_key").eq("id",id).maybeSingle();
   if(error||!ad)return NextResponse.json({error:"Advertisement not found."},{status:404});
   if(ad.status!=="pending_review")return NextResponse.json({error:"Only paid advertisements awaiting review can be moderated."},{status:409});
   const now=new Date(),patch:any={status,updated_at:now.toISOString()};
   if(status==="approved"){patch.starts_at=now.toISOString();patch.ends_at=new Date(now.getTime()+ad.duration_days*86400000).toISOString();}
   const {error:updateError}=await auth.admin.from("advertisements").update(patch).eq("id",id).eq("status","pending_review");
   if(updateError)throw updateError;
+  if(status==="approved"){
+   const {error:publishError}=await auth.admin.from("advertisement_publications").upsert({
+    advertisement_id:ad.id,business_name:ad.business_name,title:ad.title,description:ad.description,
+    website_url:ad.website_url,whatsapp:ad.whatsapp,image_path:ad.image_path,package_key:ad.package_key,
+    starts_at:patch.starts_at,ends_at:patch.ends_at
+   },{onConflict:"advertisement_id"});
+   if(publishError){
+    await auth.admin.from("advertisements").update({status:"pending_review",starts_at:null,ends_at:null,updated_at:new Date().toISOString()}).eq("id",id);
+    throw publishError;
+   }
+  }
   return NextResponse.json({success:true});
  }catch(error){console.error("Advertisement moderation error:",error);return NextResponse.json({error:"Could not update advertisement."},{status:500});}
 }
