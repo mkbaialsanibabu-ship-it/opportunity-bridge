@@ -12,6 +12,7 @@ declare global {
 
 const languageOptions = [
   { code: "en", label: "English" },
+  { code: "ha", label: "Hausa" },
   { code: "ar", label: "العربية" },
   { code: "fr", label: "Français" },
   { code: "es", label: "Español" },
@@ -31,7 +32,7 @@ export default function LanguageSwitcher() {
     window.googleTranslateElementInit = () => {
       if (!window.google?.translate?.TranslateElement) return;
       new window.google.translate.TranslateElement(
-        { pageLanguage: "en", includedLanguages: "en,ar,fr,es,pt,zh-CN,hi,sw", autoDisplay: false },
+        { pageLanguage: "en", includedLanguages: "en,ha,ar,fr,es,pt,zh-CN,hi,sw", autoDisplay: false },
         "google_translate_element"
       );
       setReady(true);
