@@ -2,7 +2,7 @@
 import {useState} from "react";
 import Link from "next/link";
 import {supabase} from "@/lib/supabase";
-const packs=[{id:"basic",name:"30-minute test",price:300,days:0,minutes:30,detail:"Temporary ₦300 payment test. Advert runs for 30 minutes after approval.",{id:"standard",name:"Standard",price:7500,days:7,detail:"More time for customers to discover your offer."},{id:"premium",name:"Premium",price:15000,days:14,detail:"A longer campaign for growing businesses."},{id:"featured",name:"Featured",price:30000,days:30,detail:"Priority placement while your campaign is active."}];
+const packs=[{id:"basic",name:"30-minute test",price:300,days:0,minutes:30,detail:"Temporary ₦300 payment test. Advert runs for 30 minutes after approval."},{id:"standard",name:"Standard",price:7500,days:7,minutes:null,detail:"More time for customers to discover your offer."},{id:"premium",name:"Premium",price:15000,days:14,minutes:null,detail:"A longer campaign for growing businesses."},{id:"featured",name:"Featured",price:30000,days:30,minutes:null,detail:"Priority placement while your campaign is active."}];
 const money=(n:number)=>"₦"+n.toLocaleString("en-NG");
 export default function AdvertisePage(){
  const [pkg,setPkg]=useState("basic"),[businessName,setBusinessName]=useState(""),[contactName,setContactName]=useState(""),[whatsapp,setWhatsapp]=useState(""),[title,setTitle]=useState(""),[description,setDescription]=useState(""),[websiteUrl,setWebsiteUrl]=useState(""),[file,setFile]=useState<File|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState("");
