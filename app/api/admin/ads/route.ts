@@ -11,6 +11,9 @@ async function adminRequest(request:NextRequest){
 }
 export async function GET(request:NextRequest){
  const auth=await adminRequest(request);if("error" in auth)return auth.error;
+ const now=new Date().toISOString();
+ const {error:expiryError}=await auth.admin.from("advertisements").update({status:"expired",updated_at:now}).eq("status","approved").lte("ends_at",now);
+ if(expiryError)return NextResponse.json({error:"Could not refresh expired advertisement statuses."},{status:500});
  const {data,error}=await auth.admin.from("advertisements").select("*").order("created_at",{ascending:false}).limit(300);
  if(error)return NextResponse.json({error:"Could not load advertisements."},{status:500});
  return NextResponse.json({advertisements:data||[]},{headers:{"Cache-Control":"no-store"}});
