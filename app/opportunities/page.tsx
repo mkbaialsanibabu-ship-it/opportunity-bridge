@@ -268,6 +268,7 @@ export default function Opportunities() {
         @media(max-width:700px){.ob-hero{grid-template-columns:1fr!important}.ob-globe-stage{min-height:250px!important;order:2}.ob-hero-copy{order:1}.ob-country{font-size:9px;padding:5px 7px}}
         @media(prefers-reduced-motion:reduce){.ob-globe-map,.ob-country{animation:none!important}}
       `}</style>
+      <a href="/advertise" aria-label="Advertise your business now" style={{position:"fixed",left:"50%",bottom:"max(14px, env(safe-area-inset-bottom))",transform:"translateX(-50%)",zIndex:99999,width:"calc(100% - 28px)",maxWidth:390,minHeight:54,display:"flex",alignItems:"center",justifyContent:"center",gap:10,padding:"14px 18px",borderRadius:15,border:"2px solid #fff0c2",background:"linear-gradient(135deg,#f3d58d,#c5963e)",boxShadow:"0 8px 30px rgba(0,0,0,.55)",color:"#15100a",fontSize:14,fontWeight:1000,letterSpacing:".03em",textDecoration:"none"}}>📢 ADVERTISE YOUR BUSINESS — START HERE <span aria-hidden="true">→</span></a>
       <section className="ob-hero" style={{display:"grid",gridTemplateColumns:"minmax(0,1.05fr) minmax(280px,.95fr)",alignItems:"center",gap:12,margin:"4px 0 20px",padding:"22px 18px",border:"1px solid rgba(217,181,109,.3)",borderRadius:20,overflow:"hidden",background:"radial-gradient(ellipse at 78% 45%,rgba(54,105,122,.2),transparent 42%),linear-gradient(130deg,#14222d,#0a1118 72%)"}}>
         <div className="ob-hero-copy" style={{minWidth:0}}>
           <span className="eyebrow">OPPORTUNITY BRIDGE • GLOBAL ACCESS</span>
