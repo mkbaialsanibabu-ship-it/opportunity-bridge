@@ -178,7 +178,7 @@ export default function ProfilePage() {
               <label><span style={labelStyle}>City / Town</span><input maxLength={80} value={profile.city} onChange={e=>update("city",e.target.value)} placeholder="e.g. Maiduguri" style={inputStyle}/></label>
               <label><span style={labelStyle}>State</span><select value={profile.state} onChange={e=>update("state",e.target.value)} style={inputStyle}><option value="">Select state</option>{states.map(s=><option key={s}>{s}</option>)}</select></label>
               <label><span style={labelStyle}>Country</span><input maxLength={70} value={profile.country} onChange={e=>update("country",e.target.value)} style={inputStyle}/></label>
-              <label><span style={labelStyle}>Preferred language</span><select value={profile.preferred_language} onChange={e=>update("preferred_language",e.target.value)} style={inputStyle}><option>English</option><option>Hausa</option><option>Arabic</option></select></label>
+              <label><span style={labelStyle}>Preferred language</span><select value={profile.preferred_language} onChange={e=>update("preferred_language",e.target.value)} style={inputStyle}><option>English</option><option>Arabic</option></select></label>
             </div>
             <label style={{display:"block",marginTop:15}}><span style={labelStyle}>About you</span><textarea maxLength={500} rows={4} value={profile.bio} onChange={e=>update("bio",e.target.value)} placeholder="Write a short introduction about yourself, your goals and what you are working towards..." style={{...inputStyle,resize:"vertical",lineHeight:1.6}}/><small style={{color:"#87939d"}}>{profile.bio.length}/500 characters</small></label>
           </section>
