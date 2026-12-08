@@ -25,7 +25,14 @@ export default function AdminPage(){
   const {data:admin,error:adminError}=await supabase.from("admin_users").select("user_id,email").eq("user_id",user.id).maybeSingle();
   if(adminError||!admin){setError("Access denied. This account is not authorised as an administrator.");setLoading(false);return;}
   setAllowed(true);
-  const {data:{session}}=await supabase.auth.getSession();\n  if(session?.access_token){\n   const countResponse=await fetch("/api/admin/user-count",{headers:{Authorization:`Bearer ${session.access_token}`},cache:"no-store"});\n   const countResult=await countResponse.json().catch(()=>({}));\n   if(countResponse.ok&&typeof countResult.count==="number"){setUserCount(countResult.count);setUserCountError("");}\n   else {setUserCount(null);setUserCountError(countResult.error||"Unable to load user count.");}\n  }\n  const [o,s]=await Promise.all([
+  const {data:{session}}=await supabase.auth.getSession();
+  if(session?.access_token){
+   const countResponse=await fetch("/api/admin/user-count",{headers:{Authorization:`Bearer ${session.access_token}`},cache:"no-store"});
+   const countResult=await countResponse.json().catch(()=>({}));
+   if(countResponse.ok&&typeof countResult.count==="number"){setUserCount(countResult.count);setUserCountError("");}
+   else {setUserCount(null);setUserCountError(countResult.error||"Unable to load user count.");}
+  }
+  const [o,s]=await Promise.all([
    supabase.from("opportunities").select("*").order("created_at",{ascending:false}).limit(500),
    supabase.from("success_stories").select("*").order("created_at",{ascending:false}).limit(200)
   ]);
