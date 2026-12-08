@@ -1,0 +1,9 @@
+"use client";
+import {useEffect,useState} from "react";
+import Link from "next/link";
+import {useSearchParams} from "next/navigation";
+import {supabase} from "@/lib/supabase";
+function Result(){const params=useSearchParams();const [message,setMessage]=useState("Checking your payment securely…");const [ok,setOk]=useState(false);
+ useEffect(()=>{let live=true;(async()=>{try{const tx_ref=params.get("tx_ref");if(!tx_ref)throw new Error("Payment reference was not returned. If money was deducted, contact support before paying again.");const {data:{session}}=await supabase.auth.getSession();if(!session)throw new Error("Sign in with the same account used to submit the advertisement, then retry verification.");const r=await fetch("/api/ads/verify",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({tx_ref})});const j=await r.json();if(!r.ok)throw new Error(j.error||"Payment is not confirmed yet.");if(live){setOk(true);setMessage(j.message||"Payment confirmed. Your advertisement is awaiting admin review.");}}catch(e){if(live)setMessage(e instanceof Error?e.message:"Could not verify payment.");}})();return()=>{live=false}},[params]);
+ return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",background:"#080d12",color:"#f5f0e5",padding:20}}><section style={{maxWidth:520,width:"100%",padding:26,border:"1px solid rgba(217,181,109,.35)",borderRadius:18,background:"#111923",textAlign:"center"}}><h1 style={{fontSize:27}}>{ok?"Payment confirmed":"Payment status"}</h1><p style={{color:"#c4ccd2",lineHeight:1.7}}>{message}</p><Link href="/opportunities" style={{display:"inline-block",marginTop:16,padding:12,borderRadius:9,background:"#d9b56d",color:"#17130b",fontWeight:900,textDecoration:"none"}}>Return to dashboard</Link></section></main>}
+export default function PaymentResult(){return <Result/>}
