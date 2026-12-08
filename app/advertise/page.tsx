@@ -44,7 +44,7 @@ export default function AdvertisePage(){
    </div>
    <p style={{fontSize:12,color:"#aeb8c0",lineHeight:1.7}}>After payment, your advert will be reviewed. Payment does not guarantee approval. We may reject misleading, illegal, unsafe or prohibited promotions. The advert runs for the package duration only after approval.</p>
    {error&&<p role="alert" style={{color:"#ffb6b6",fontSize:13}}>{error}</p>}
-   <button disabled={busy} type="submit" style={{width:"100%",padding:15,border:0,borderRadius:10,background:"linear-gradient(135deg,#e8cd8a,#bd9141)",color:"#17130b",fontWeight:900,fontSize:15,opacity:busy?.7:1}}>{busy?"Preparing secure checkout…":"Continue to secure payment"}</button>
+   <button disabled={busy} type="submit" style={{width:"100%",padding:15,border:0,borderRadius:10,background:"linear-gradient(135deg,#e8cd8a,#bd9141)",color:"#17130b",fontWeight:900,fontSize:15,opacity:busy ? 0.7 : 1}}>{busy?"Preparing secure checkout…":"Continue to secure payment"}</button>
   </form>
   <p style={{textAlign:"center",fontSize:12,color:"#aeb8c0",marginTop:18}}>Payments are processed securely by Flutterwave. Never send your card PIN or OTP to anyone.</p>
  </div></main>;
