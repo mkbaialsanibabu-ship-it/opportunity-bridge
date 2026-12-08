@@ -269,6 +269,14 @@ export default function Opportunities() {
         @media(prefers-reduced-motion:reduce){.ob-globe-map,.ob-country{animation:none!important}}
       `}</style>
       <a href="/advertise" aria-label="Advertise your business now" style={{position:"fixed",left:"50%",bottom:"max(14px, env(safe-area-inset-bottom))",transform:"translateX(-50%)",zIndex:99999,width:"calc(100% - 28px)",maxWidth:390,minHeight:54,display:"flex",alignItems:"center",justifyContent:"center",gap:10,padding:"14px 18px",borderRadius:15,border:"2px solid #fff0c2",background:"linear-gradient(135deg,#f3d58d,#c5963e)",boxShadow:"0 8px 30px rgba(0,0,0,.55)",color:"#15100a",fontSize:14,fontWeight:1000,letterSpacing:".03em",textDecoration:"none"}}>📢 ADVERTISE YOUR BUSINESS — START HERE <span aria-hidden="true">→</span></a>
+      <section aria-label="Advertise your business" style={{margin:"0 0 16px",padding:"17px 16px",border:"2px solid #f1d69a",borderRadius:17,background:"linear-gradient(115deg,#f3d58d 0%,#d5a94f 55%,#b9822e 100%)",boxShadow:"0 8px 26px rgba(0,0,0,.28)",color:"#17120a",display:"flex",alignItems:"center",justifyContent:"space-between",gap:14,flexWrap:"wrap"}}>
+        <div style={{minWidth:0,flex:"1 1 190px"}}>
+          <span style={{display:"block",fontSize:10,fontWeight:1000,letterSpacing:".13em",marginBottom:5}}>BUSINESS PROMOTION • SPONSORED ADVERTISING</span>
+          <h2 style={{fontSize:"clamp(19px,3vw,25px)",lineHeight:1.15,margin:"0 0 5px",fontWeight:1000}}>Put your business in front of more people.</h2>
+          <p style={{fontSize:12,lineHeight:1.5,margin:0,fontWeight:650}}>Advertise your product or service on Opportunity Bridge. Choose a package and submit your advert for review.</p>
+        </div>
+        <a href="/advertise" aria-label="Start advertising your business" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:9,minHeight:48,padding:"13px 17px",borderRadius:11,background:"#15120d",border:"1px solid #15120d",color:"#f8dfa6",fontSize:13,fontWeight:1000,textDecoration:"none",whiteSpace:"nowrap",flex:"0 0 auto"}}>📢 ADVERTISE NOW <span aria-hidden="true">→</span></a>
+      </section>
       <section className="ob-hero" style={{display:"grid",gridTemplateColumns:"minmax(0,1.05fr) minmax(280px,.95fr)",alignItems:"center",gap:12,margin:"4px 0 20px",padding:"22px 18px",border:"1px solid rgba(217,181,109,.3)",borderRadius:20,overflow:"hidden",background:"radial-gradient(ellipse at 78% 45%,rgba(54,105,122,.2),transparent 42%),linear-gradient(130deg,#14222d,#0a1118 72%)"}}>
         <div className="ob-hero-copy" style={{minWidth:0}}>
           <span className="eyebrow">OPPORTUNITY BRIDGE • GLOBAL ACCESS</span>
