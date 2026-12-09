@@ -70,9 +70,9 @@ export default function Home() {
     <main>
       <header className="nav-wrap">
         <div className="container nav">
-          <Link href="/" className="brand" aria-label="Opportunity Bridge home">
+          <Link href="/" className="brand" aria-label="NEXTCHANCE home">
             <span className="brand-mark"><Globe2 size={21}/></span>
-            <span>OPPORTUNITY <b className="gold">BRIDGE</b><small>YOUR NEXT STEP STARTS HERE</small></span>
+            <span>NEXT<b className="gold">CHANCE</b><small>YOUR NEXT STEP STARTS HERE</small></span>
           </Link>
           <button className="mobile-menu" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen(v => !v)}>
             {menuOpen ? <X size={22}/> : <Menu size={22}/>}
@@ -165,7 +165,7 @@ export default function Home() {
 
       <section className="container safety-section" id="safety">
         <div className="safety-symbol"><ShieldCheck size={29}/></div>
-        <div><span className="eyebrow">YOUR SAFETY COMES FIRST</span><h2>Be hopeful. Stay protected.</h2><p>Opportunity Bridge is an independent information platform — not a government agency, employer, scholarship board or grant provider. We do not promise selection, jobs, funding or admission.</p></div>
+        <div><span className="eyebrow">YOUR SAFETY COMES FIRST</span><h2>Be hopeful. Stay protected.</h2><p>NEXTCHANCE is an independent information platform — not a government agency, employer, scholarship board or grant provider. We do not promise selection, jobs, funding or admission.</p></div>
         <div className="safety-points">
           <span><CheckCircle2 size={15}/> Official application links stay free</span>
           <span><CheckCircle2 size={15}/> Never share BVN, OTP or PIN</span>
@@ -189,15 +189,15 @@ export default function Home() {
 
       <footer className="footer">
         <div className="container footer-inner">
-          <div className="brand"><span className="brand-mark"><Globe2 size={19}/></span><span>OPPORTUNITY <b className="gold">BRIDGE</b><small>YOUR NEXT STEP STARTS HERE</small></span></div>
-          <p>© {new Date().getFullYear()} Opportunity Bridge. Independent opportunity information.</p>
+          <div className="brand"><span className="brand-mark"><Globe2 size={19}/></span><span>NEXT<b className="gold">CHANCE</b><small>YOUR NEXT STEP STARTS HERE</small></span></div>
+          <p>© {new Date().getFullYear()} NEXTCHANCE. Independent opportunity information.</p>
           <small>Always verify with the official provider.</small>
         </div>
       </footer>
 
       {warningOpen && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setWarningOpen(false); }}>
         <section className="warning-modal" role="dialog" aria-modal="true" aria-labelledby="warning-title">
-          <div className="warning-top"><span className="warning-icon"><ShieldCheck size={24}/></span><div><div className="warning-tag">OPPORTUNITY BRIDGE • SAFETY FIRST</div><small style={{color:"#9eabb6"}}>Please read before entering</small></div></div>
+          <div className="warning-top"><span className="warning-icon"><ShieldCheck size={24}/></span><div><div className="warning-tag">NEXTCHANCE • SAFETY FIRST</div><small style={{color:"#9eabb6"}}>Please read before entering</small></div></div>
           <h2 id="warning-title">Protect yourself while searching.</h2>
           <p className="warning-lead">We connect you to information and official sources. We are not the organisation offering the job, grant, scholarship or training.</p>
           <div className="warning-list">
