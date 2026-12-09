@@ -34,7 +34,7 @@ export default function PricingPage(){
   <div style={{maxWidth:1050,margin:"0 auto"}}>
    <Link href="/opportunities" style={{display:"inline-flex",alignItems:"center",gap:8,color:"#e6c77e",textDecoration:"none",fontSize:13,fontWeight:700,marginBottom:28}}><ArrowLeft size={16}/> Back to dashboard</Link>
    <header style={{textAlign:"center",maxWidth:720,margin:"0 auto 25px"}}>
-    <span style={{fontSize:11,letterSpacing:".2em",fontWeight:900,color:"#d9b56d"}}>OPPORTUNITY BRIDGE MEMBERSHIP</span>
+    <span style={{fontSize:11,letterSpacing:".2em",fontWeight:900,color:"#d9b56d"}}>NEXTCHANCE MEMBERSHIP</span>
     <h1 style={{fontSize:"clamp(30px,6vw,48px)",lineHeight:1.1,margin:"12px 0"}}>More support. More direction.</h1>
     <p style={{color:"#b7c0c8",fontSize:14,lineHeight:1.7}}>Choose optional tools to help organise your opportunity search. Finding opportunities and using official application links stays free.</p>
    </header>
