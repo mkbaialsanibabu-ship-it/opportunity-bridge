@@ -19,7 +19,6 @@ const categories = [
 
 export default function Home() {
   const router = useRouter();
-  const [checking, setChecking] = useState(true);
   const [warningOpen, setWarningOpen] = useState(false);
   const [warningAccepted, setWarningAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -29,20 +28,13 @@ export default function Home() {
   useEffect(() => {
     let active = true;
 
-    // Never leave the public homepage stuck if the browser's stored auth
-    // session cannot be read (for example, a slow or blocked storage lock).
-    const fallbackTimer = window.setTimeout(() => {
-      if (active) setChecking(false);
-    }, 5000);
-
+    // The public homepage must render immediately. Authentication is checked
+    // in the background so a slow or blocked Supabase session read cannot
+    // prevent visitors from seeing the page.
     supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      window.clearTimeout(fallbackTimer);
-      if (data.session) router.replace("/opportunities");
-      else setChecking(false);
+      if (active && data.session) router.replace("/opportunities");
     }).catch(() => {
-      window.clearTimeout(fallbackTimer);
-      if (active) setChecking(false);
+      // Public browsing remains available when session lookup is unavailable.
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -51,7 +43,6 @@ export default function Home() {
 
     return () => {
       active = false;
-      window.clearTimeout(fallbackTimer);
       listener.subscription.unsubscribe();
     };
   }, [router]);
@@ -74,16 +65,6 @@ export default function Home() {
     setMessage("");
     setWarningOpen(true);
   }
-
-  if (checking) return (
-    <main className="authPage">
-      <section className="authCard">
-        <div className="authMark"><Globe2 size={28}/></div>
-        <h1>Opportunity Bridge</h1>
-        <p>Preparing your secure opportunity hub...</p>
-      </section>
-    </main>
-  );
 
   return (
     <main>
