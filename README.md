@@ -1,6 +1,6 @@
-# Opportunity Bridge
+# NEXTCHANCE
 
-A trusted directory for discovering scholarships, grants, jobs, free training, apprenticeships and business support opportunities.
+A opportunity discovery platform for discovering scholarships, grants, jobs, free training, apprenticeships and business support opportunities.
 
 ## Core principles
 - Listings link directly to official provider pages.
