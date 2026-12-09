@@ -279,7 +279,7 @@ export default function Opportunities() {
       </section>
       <section className="ob-hero" style={{display:"grid",gridTemplateColumns:"minmax(0,1.05fr) minmax(280px,.95fr)",alignItems:"center",gap:12,margin:"4px 0 20px",padding:"22px 18px",border:"1px solid rgba(217,181,109,.3)",borderRadius:20,overflow:"hidden",background:"radial-gradient(ellipse at 78% 45%,rgba(54,105,122,.2),transparent 42%),linear-gradient(130deg,#14222d,#0a1118 72%)"}}>
         <div className="ob-hero-copy" style={{minWidth:0}}>
-          <span className="eyebrow">OPPORTUNITY BRIDGE • GLOBAL ACCESS</span>
+          <span className="eyebrow">NEXTCHANCE • GLOBAL ACCESS</span>
           <h1 style={{fontSize:"clamp(27px,4vw,40px)",lineHeight:1.12,margin:"12px 0 9px"}}>Your next opportunity can start <span style={{color:"#e4c47d"}}>anywhere.</span></h1>
           <p style={{color:"#bdc7ce",fontSize:13,lineHeight:1.75,maxWidth:490,margin:"0 0 17px"}}>Explore genuine opportunities from Nigeria, Africa and around the world — all in one place.</p>
           <div style={{display:"flex",gap:9,flexWrap:"wrap"}}><a href="/profile" aria-label="Open my profile" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:9,padding:"12px 17px",minHeight:45,borderRadius:11,border:"1px solid #d9b56d",background:"linear-gradient(135deg,rgba(217,181,109,.23),rgba(217,181,109,.08))",color:"#f1d69a",fontSize:12,fontWeight:900,whiteSpace:"nowrap"}}>◉ MY PROFILE <span aria-hidden="true">→</span></a><a href="/advertise" aria-label="Advertise your business" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:8,padding:"12px 17px",minHeight:45,borderRadius:11,border:"1px solid rgba(255,255,255,.28)",background:"#d9b56d",color:"#101820",fontSize:12,fontWeight:900,whiteSpace:"nowrap"}}>📢 ADVERTISE — FROM ₦300 <span aria-hidden="true">→</span></a></div>
@@ -328,10 +328,10 @@ export default function Opportunities() {
           <li><b style={{color:"#f3d28f"}}>Never share</b> your BVN, OTP, ATM PIN, passwords or card details with anyone claiming they can secure an opportunity for you.</li>
           <li><b style={{color:"#f3d28f"}}>Never pay</b> a person for a guaranteed job, scholarship, grant or selection. Check fees only on the provider’s official website.</li>
           <li>Apply through the official source, confirm the deadline and eligibility, and be careful with WhatsApp-only offers or suspicious links.</li>
-          <li>OPPORTUNITY BRIDGE is an information directory, not a government agency or grant provider. We cannot guarantee acceptance, employment or funding.</li>
+          <li>NEXTCHANCE is an information directory, not a government agency or grant provider. We cannot guarantee acceptance, employment or funding.</li>
         </ul>
         <div style={{borderTop:"1px solid rgba(240,177,92,.2)",paddingTop:10,color:"#f0d9ae",fontSize:12,lineHeight:1.8}}>
-          <b>SAFETY WARNING:</b> Never share your BVN, OTP, PIN, password or bank card details. Never pay anyone who promises to secure a job, grant or scholarship. Always verify opportunities on the official provider website. OPPORTUNITY BRIDGE is an independent information directory, not a government agency, and does not guarantee jobs, funding or selection.
+          <b>SAFETY WARNING:</b> Never share your BVN, OTP, PIN, password or bank card details. Never pay anyone who promises to secure a job, grant or scholarship. Always verify opportunities on the official provider website. NEXTCHANCE is an independent information directory, not a government agency, and does not guarantee jobs, funding or selection.
           <div style={{borderTop:"1px solid rgba(240,177,92,.16)",marginTop:10,paddingTop:10}}>
             <b>GARGADI A HAUSA:</b> Kada ka ba kowa BVN, OTP, PIN ko kalmar sirrin bankinka ko email. Kada ka biya mutum don ya tabbatar maka da aiki ko tallafi. Ka tabbatar da kowace dama a shafin hukuma. Ba mu da tabbacin samun aiki ko kuɗin tallafi.
           </div>
@@ -430,7 +430,7 @@ export default function Opportunities() {
               <a className="primary-btn" href={item.application_url} target="_blank" rel="noopener noreferrer">Official application <ExternalLink size={15}/></a>
             </article>)}</div>}
         </div>}
-        <p style={{fontSize:12,opacity:.75,margin:"12px 0 0"}}>Matches are selected from verified listings in OPPORTUNITY BRIDGE only. Location details are optional; adding them can help prioritise nearby listings. Always check eligibility and deadlines on the provider's official website. Never share BVN, OTP, PIN or passwords.</p>
+        <p style={{fontSize:12,opacity:.75,margin:"12px 0 0"}}>Matches are selected from verified listings in NEXTCHANCE only. Location details are optional; adding them can help prioritise nearby listings. Always check eligibility and deadlines on the provider's official website. Never share BVN, OTP, PIN or passwords.</p>
       </section>
 
 
@@ -438,7 +438,7 @@ export default function Opportunities() {
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap",marginBottom:12}}><div><span className="eyebrow">SPONSORED</span><h2 style={{fontSize:22,margin:"4px 0"}}>Featured promotions</h2></div><a href="/advertise" style={{color:"#f1d69a",fontSize:12,fontWeight:900}}>Advertise with us →</a></div>
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,230px),1fr))",gap:11}}>{advertisements.map(ad=>{const media=ad.image_path?supabase.storage.from("advertisement-media").getPublicUrl(ad.image_path).data.publicUrl:null;return <article key={ad.advertisement_id} style={{padding:13,borderRadius:12,background:"rgba(255,255,255,.045)",border:"1px solid rgba(255,255,255,.08)"}}>{media&&<img src={media} alt={ad.business_name+" promotion"} loading="lazy" style={{width:"100%",maxHeight:165,objectFit:"cover",borderRadius:9,marginBottom:9}}/>}<small style={{color:"#e8c75a",fontWeight:900,letterSpacing:".1em"}}>SPONSORED · {ad.business_name}</small><h3 style={{fontSize:16,margin:"7px 0"}}>{ad.title}</h3><p style={{fontSize:12,lineHeight:1.6,color:"#c6ced4"}}>{ad.description}</p><div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{ad.website_url&&<a href={ad.website_url} target="_blank" rel="noopener noreferrer" style={{fontSize:12,color:"#f1d69a",fontWeight:800}}>Visit website ↗</a>}<a href={"https://wa.me/"+ad.whatsapp.replace(/[^0-9]/g,"")} target="_blank" rel="noopener noreferrer" style={{fontSize:12,color:"#9de0b6",fontWeight:800}}>WhatsApp contact ↗</a></div></article>})}</div>
       </section>}
-      <span className="eyebrow">OPPORTUNITY BRIDGE DIRECTORY</span>
+      <span className="eyebrow">NEXTCHANCE DIRECTORY</span>
       <h1>Explore opportunities</h1>
       <p>Discover verified scholarships, grants, jobs, free training, business support and online earning platforms from official sources worldwide, across Africa and throughout Nigeria.</p>
       <div className="dirSearch"><Search/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search by title, category or region"/></div>
