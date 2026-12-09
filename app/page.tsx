@@ -212,6 +212,7 @@ export default function Home() {
           <label className="accept-line"><input type="checkbox" checked={warningAccepted} onChange={e=>setWarningAccepted(e.target.checked)}/> Na karanta kuma na fahimci wannan gargadi / I understand.</label>
           {message && <p role="alert" className="authMessage">{message}</p>}
           <button className="goldBtn warning-button" disabled={!warningAccepted || busy} onClick={continueWithGoogle}>{busy ? "Connecting to Google..." : "Na fahimta — ci gaba da Google"} <ArrowRight size={16}/></button>
+          <p style={{textAlign:"center",fontSize:13,color:"#c4cdd5",margin:"12px 0 4px"}}>Or <Link href="/login" style={{color:"#e8cd8a",fontWeight:800}}>sign in or create an account with email</Link>.</p>
           <button type="button" onClick={()=>setWarningOpen(false)} style={{width:"100%",marginTop:10,padding:11,border:"1px solid rgba(255,255,255,.13)",borderRadius:9,background:"transparent",color:"#c4cdd5"}}>Not now</button>
         </section>
       </div>}
