@@ -28,15 +28,32 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
+
+    // Never leave the public homepage stuck if the browser's stored auth
+    // session cannot be read (for example, a slow or blocked storage lock).
+    const fallbackTimer = window.setTimeout(() => {
+      if (active) setChecking(false);
+    }, 5000);
+
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
+      window.clearTimeout(fallbackTimer);
       if (data.session) router.replace("/opportunities");
       else setChecking(false);
-    }).catch(() => { if (active) setChecking(false); });
+    }).catch(() => {
+      window.clearTimeout(fallbackTimer);
+      if (active) setChecking(false);
+    });
+
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session) router.replace("/opportunities");
     });
-    return () => { active = false; listener.subscription.unsubscribe(); };
+
+    return () => {
+      active = false;
+      window.clearTimeout(fallbackTimer);
+      listener.subscription.unsubscribe();
+    };
   }, [router]);
 
   async function continueWithGoogle() {
