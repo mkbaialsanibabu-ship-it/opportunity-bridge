@@ -3,8 +3,8 @@ import "./globals.css";
 import LanguageSwitcher from "@/app/components/LanguageSwitcher";
 
 export const metadata: Metadata = {
-  title: "Opportunity Bridge | Find Your Next Opportunity",
-  description: "Discover verified scholarships, grants, jobs, free training and business support opportunities.",
+  title: "NEXTCHANCE | Your Future. Your Opportunity.",
+  description: "Find scholarships, grants, jobs, free training and business support opportunities in one place.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
