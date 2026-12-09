@@ -95,10 +95,10 @@ export default function AdminPage(){
  const visible=rows.filter(x=>(filter==="all"||x.status===filter)&&[x.title,x.category,x.country,x.location,x.source_name].join(" ").toLowerCase().includes(query.toLowerCase()));
  const pendingStories=stories.filter(x=>x.status==="pending_review");
  if(loading)return <main style={wrap}><section style={panel}>Checking secure administrator access…</section></main>;
- if(!allowed)return <main style={wrap}><section style={panel}><h1>Admin access</h1><p>{error}</p><Link href="/">Return to Opportunity Bridge</Link></section></main>;
+ if(!allowed)return <main style={wrap}><section style={panel}><h1>Admin access</h1><p>{error}</p><Link href="/">Return to NEXTCHANCE</Link></section></main>;
  return <main style={wrap}><div style={{maxWidth:1100,margin:"0 auto"}}>
   <header style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap",alignItems:"center",marginBottom:20}}>
-   <div><span style={eyebrow}>OPPORTUNITY BRIDGE • CONTROL ROOM</span><h1 style={{fontSize:32,margin:"8px 0"}}>Admin Dashboard</h1><p style={muted}>Signed in as Mkbaialsanibabu@gmail.com • Secure review workspace</p></div>
+   <div><span style={eyebrow}>NEXTCHANCE • CONTROL ROOM</span><h1 style={{fontSize:32,margin:"8px 0"}}>Admin Dashboard</h1><p style={muted}>Signed in as Mkbaialsanibabu@gmail.com • Secure review workspace</p></div>
    <div style={{display:"flex",gap:12,flexWrap:"wrap"}}><Link href="/admin/advertisements" style={link}>Manage advertisements →</Link><Link href="/opportunities" style={link}>← Public dashboard</Link></div>
   </header>
   <section style={{...panel,marginTop:8,marginBottom:12,border:"1px solid #d9b56d",background:"#18212a"}}><small style={{display:"block",color:"#e8cd8a",fontWeight:800,letterSpacing:".08em"}}>TOTAL REGISTERED USERS</small><b style={{display:"block",fontSize:34,marginTop:5}}>{userCount===null?"Loading…":userCount.toLocaleString()}</b>{userCountError&&<small style={{display:"block",color:"#ffb6b6",marginTop:5}}>{userCountError}</small>}</section><div style={stats}><div style={panel}><b>{rows.filter(x=>x.status==="pending_review").length}</b><small>Pending opportunities</small></div><div style={panel}><b>{rows.filter(x=>x.status==="verified").length}</b><small>Verified opportunities</small></div><div style={panel}><b>{pendingStories.length}</b><small>Stories awaiting review</small></div></div>
